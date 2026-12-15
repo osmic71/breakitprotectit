@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { UI, ROUTES, tagSlug, type Lang } from '../i18n';
+import { published, urlOf } from '../posts';
+const { lang } = Astro.props as { lang: Lang };
+const t = UI[lang];
+const posts = await published(lang);
+const series = new Map<string, typeof posts>();
+posts.filter((p) => p.data.serie).forEach((p) => series.set(p.data.serie!, [...(series.get(p.data.serie!) ?? []), p]));
+const intro = lang === 'es'
+  ? 'Laboratorios que se leen en orden: cada serie construye sobre la parte anterior.'
+  : 'Labs meant to be read in order: each series builds on the previous part.';
+---
+<Base lang={lang} title={t.series} description={intro} altUrl={ROUTES[t.otherLang].series}>
+  <section class="page-head"><div class="wrap wide"><h1>{t.series}</h1><p class="hero-text">{intro}</p></div></section>
+  <div class="wrap wide block">
+    {series.size === 0 ? <p class="muted">{t.none}</p> : (
+      <ul class="series-list">
+        {[...series].map(([name, ps]) => (
+          <li id={tagSlug(name)}>
+            <h2>{name}</h2>
+            <ol>{ps.sort((a, b) => (a.data.parte ?? 0) - (b.data.parte ?? 0)).map((p) => <li><a href={urlOf(p)}>{p.data.title}</a></li>)}</ol>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</Base>

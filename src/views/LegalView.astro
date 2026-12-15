@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import { UI, ROUTES, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const t = UI[lang];
+const es = lang === 'es';
+---
+<Base lang={lang} title={t.legal} altUrl={ROUTES[t.otherLang].legal}>
+  <div class="wrap about">
+    <h1>{t.legal}</h1>
+    {es ? (<>
+      <h2>Uso ético</h2>
+      <p>{t.ethics}</p>
+      <h2>Qué se publica y qué no</h2>
+      <ul>
+        <li>Se publica la lógica de cada ataque, lo que deja en la red y en los logs, las reglas de detección y la configuración defensiva.</li>
+        <li>No se publican payloads listos para usar, exploits contra sistemas de terceros, vulnerabilidades sin parche ni técnicas de evasión pensadas para operar.</li>
+        <li>Si un laboratorio descubre una falla nueva, primero se reporta al fabricante o al CERT y solo se publica cuando hay parche o mitigación.</li>
+      </ul>
+      <h2>Datos de ejemplo</h2>
+      <p>Las IPs, nombres, seriales y credenciales que aparecen son de ejemplo (rangos de documentación como 192.0.2.0/24). Ningún post contiene información de clientes.</p>
+      <h2>Responsabilidad</h2>
+      <p>La información se ofrece tal cual, probada en las versiones indicadas en cada post. Aplícala primero en un entorno de pruebas. Las opiniones son personales y no representan a mi empleador.</p>
+      <h2>Privacidad</h2>
+      <p>Este sitio es estático: no usa cookies, no tiene formularios ni analítica de terceros.</p>
+      <h2>Cómo se hace el contenido</h2>
+      <p>Los laboratorios los monto y pruebo yo. Uso herramientas de IA como apoyo para redactar, traducir y producir los videos, y reviso cada resultado contra el equipo real.</p>
+    </>) : (<>
+      <h2>Ethical use</h2>
+      <p>{t.ethics}</p>
+      <h2>What is published and what is not</h2>
+      <ul>
+        <li>Published: the logic of each attack, what it leaves in the network and the logs, detection rules and defensive configuration.</li>
+        <li>Not published: ready-to-use payloads, exploits against third-party systems, unpatched vulnerabilities or evasion techniques meant for operations.</li>
+        <li>If a lab uncovers a new flaw, it is reported to the vendor or a CERT first and published only once a patch or mitigation exists.</li>
+      </ul>
+      <h2>Sample data</h2>
+      <p>IPs, names, serial numbers and credentials shown are sample values (documentation ranges such as 192.0.2.0/24). No post contains customer information.</p>
+      <h2>Liability</h2>
+      <p>Information is provided as is, tested on the versions stated in each post. Try it in a test environment first. Opinions are my own and do not represent my employer.</p>
+      <h2>Privacy</h2>
+      <p>This is a static site: no cookies, no forms and no third-party analytics.</p>
+      <h2>How the content is made</h2>
+      <p>I build and test every lab myself. I use AI tools to help write, translate and produce the videos, and I check every result against the real gear.</p>
+    </>)}
+  </div>
+</Base>

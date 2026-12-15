@@ -8,7 +8,7 @@ Blog semanal de laboratorios de firewall, ataques y SecOps. Sitio estático con 
 npm run nuevo -- "Título del post" firewall
 ```
 
-Crea `src/content/posts/<slug>.md` con la plantilla (Lo rompo / El laboratorio / Lo protejo / Lo observo / Lo que no dice la documentación / Resumen), con `draft: true` y la fecha del próximo lunes libre. Categorías: `firewall`, `ataques`, `secops`, `proteccion`.
+Crea `src/content/posts/{es,en}/<slug>.md` con la plantilla (Lo rompo / El laboratorio / Lo protejo / Lo observo / Lo que no dice la documentación / Resumen), con `draft: true` y la fecha del próximo lunes libre. Categorías: `firewall`, `ataques`, `secops`, `proteccion`.
 
 Imágenes y video del post: en `public/posts/<slug>/`, y se enlazan como `/posts/<slug>/archivo.jpg`.
 
@@ -39,3 +39,8 @@ npm run dev
 5. En Settings › Pages pon `breakitprotectit.com` como dominio personalizado y activa **Enforce HTTPS** cuando aparezca el certificado.
 
 GitHub desactiva los workflows programados de un repo público tras 60 días sin actividad; publicando cada semana no pasa, pero si lo dejas en pausa, reactívalo en la pestaña Actions.
+
+
+## Bilingüe y estructura
+
+Los posts en español van en `src/content/posts/es/` y los de inglés en `src/content/posts/en/`; una traducción comparte el mismo `translationKey`. Plantillas por tema en `plantillas/` y criterios en [docs/guia-editorial.md](docs/guia-editorial.md).

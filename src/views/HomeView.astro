@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import { UI, ROUTES, CAT_SLUG, CAT_LABEL, CAT_DESC, type Lang } from '../i18n';
+import { CATEGORIAS } from '../content.config';
+import { published } from '../posts';
+const { lang } = Astro.props as { lang: Lang };
+const t = UI[lang];
+const posts = await published(lang);
+const [featured, ...rest] = posts;
+const count = (c: string) => posts.filter((p) => p.data.categoria === c).length;
+---
+<Base lang={lang} altUrl={ROUTES[t.otherLang].home}>
+  <section class="hero">
+    <div class="wrap wide">
+      <p class="kicker">{t.tagline}</p>
+      <h1>{t.heroTitle}</h1>
+      <p class="hero-text">{t.heroText}</p>
+      <ol class="method">
+        {t.method.map(([h, p], i) => <li class={['m-break', 'm-watch', 'm-protect'][i]}><strong>{h}</strong><span>{p}</span></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <div class="wrap wide">
+    {featured && (
+      <section class="block">
+        <h2 class="section-title">{t.latest}</h2>
+        <PostCard post={featured} lang={lang} big />
+      </section>
+    )}
+
+    {rest.length > 0 && (
+      <section class="block">
+        <div class="section-head"><h2 class="section-title">{t.recent}</h2><a href={ROUTES[lang].archive}>{t.all} →</a></div>
+        <div class="grid">{rest.slice(0, 6).map((p) => <PostCard post={p} lang={lang} />)}</div>
+      </section>
+    )}
+
+    <section class="block">
+      <h2 class="section-title">{t.categories}</h2>
+      <div class="topics">
+        {CATEGORIAS.map((c) => (
+          <a class={`topic ${c}`} href={`${ROUTES[lang].cat}${CAT_SLUG[lang][c]}/`}>
+            <strong>{CAT_LABEL[lang][c]}</strong>
+            <span>{CAT_DESC[lang][c]}</span>
+            <em>{t.postsIn(count(c))}</em>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</Base>

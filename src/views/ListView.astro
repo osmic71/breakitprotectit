@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import { UI, type Lang } from '../i18n';
+import type { Post } from '../posts';
+interface Props { lang: Lang; title: string; intro?: string; posts: Post[]; altUrl?: string; kicker?: string }
+const { lang, title, intro, posts, altUrl, kicker } = Astro.props;
+---
+<Base lang={lang} title={title} description={intro} altUrl={altUrl}>
+  <section class="page-head"><div class="wrap wide">
+    {kicker && <p class="kicker">{kicker}</p>}
+    <h1>{title}</h1>
+    {intro && <p class="hero-text">{intro}</p>}
+  </div></section>
+  <div class="wrap wide block">
+    {posts.length ? <div class="grid">{posts.map((p) => <PostCard post={p} lang={lang} />)}</div> : <p class="muted">{UI[lang].none}</p>}
+  </div>
+</Base>

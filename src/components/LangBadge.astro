@@ -1,0 +1,5 @@
+---
+import type { Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+---
+<span class={`lang-badge ${lang}`} title={lang === 'es' ? 'Español' : 'English'}>{lang.toUpperCase()}</span>

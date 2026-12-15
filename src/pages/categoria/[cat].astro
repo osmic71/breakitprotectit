@@ -1,13 +1,13 @@
 ---
-import Base from '../../layouts/Base.astro';
-import PostList from '../../components/PostList.astro';
-import { publishedPosts, CAT_LABEL } from '../../lib';
+import ListView from '../../views/ListView.astro';
+import { published } from '../../posts';
 import { CATEGORIAS } from '../../content.config';
-export function getStaticPaths() { return CATEGORIAS.map((cat) => ({ params: { cat } })); }
-const { cat } = Astro.params;
-const posts = (await publishedPosts()).filter((p) => p.data.categoria === cat);
+import { CAT_SLUG, CAT_LABEL, CAT_DESC, ROUTES, UI } from '../../i18n';
+export function getStaticPaths() {
+  return CATEGORIAS.map((c) => ({ params: { cat: CAT_SLUG['es'][c] }, props: { c } }));
+}
+const { c } = Astro.props;
+const posts = (await published('es')).filter((p) => p.data.categoria === c);
+const other = UI['es'].otherLang;
 ---
-<Base title={CAT_LABEL[cat!]}>
-  <section class="hero"><h1>{CAT_LABEL[cat!]}</h1></section>
-  <PostList posts={posts} />
-</Base>
+<ListView lang="es" kicker={UI['es'].categories} title={CAT_LABEL['es'][c]} intro={CAT_DESC['es'][c]} posts={posts} altUrl={`${ROUTES[other].cat}${CAT_SLUG[other][c]}/`} />

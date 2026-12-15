@@ -1,0 +1,21 @@
+---
+import LangBadge from './LangBadge.astro';
+import { UI, ROUTES, CAT_SLUG, CAT_LABEL, fmtDate, type Lang } from '../i18n';
+import { urlOf, langOf, readingMinutes, type Post } from '../posts';
+interface Props { post: Post; lang: Lang; big?: boolean }
+const { post, lang, big = false } = Astro.props;
+const d = post.data;
+const pl = langOf(post);
+---
+<article class={big ? 'card big' : 'card'}>
+  {d.cover && <a class="thumb" href={urlOf(post)} tabindex="-1"><img src={d.cover} alt="" loading={big ? 'eager' : 'lazy'} /></a>}
+  <div class="card-body">
+    <div class="card-top">
+      <a class={`chip ${d.categoria}`} href={`${ROUTES[lang].cat}${CAT_SLUG[lang][d.categoria]}/`}>{CAT_LABEL[lang][d.categoria]}</a>
+      <LangBadge lang={pl} />
+    </div>
+    <h3><a href={urlOf(post)}>{d.title}</a></h3>
+    <p>{d.description}</p>
+    <div class="meta">{fmtDate(d.publishDate, lang)} · {UI[lang].readingTime(readingMinutes(post))} · {UI[lang].level[d.nivel]}</div>
+  </div>
+</article>

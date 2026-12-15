@@ -1,0 +1,13 @@
+---
+import ListView from '../../../views/ListView.astro';
+import { published } from '../../../posts';
+import { CATEGORIAS } from '../../../content.config';
+import { CAT_SLUG, CAT_LABEL, CAT_DESC, ROUTES, UI } from '../../../i18n';
+export function getStaticPaths() {
+  return CATEGORIAS.map((c) => ({ params: { cat: CAT_SLUG['en'][c] }, props: { c } }));
+}
+const { c } = Astro.props;
+const posts = (await published('en')).filter((p) => p.data.categoria === c);
+const other = UI['en'].otherLang;
+---
+<ListView lang="en" kicker={UI['en'].categories} title={CAT_LABEL['en'][c]} intro={CAT_DESC['en'][c]} posts={posts} altUrl={`${ROUTES[other].cat}${CAT_SLUG[other][c]}/`} />

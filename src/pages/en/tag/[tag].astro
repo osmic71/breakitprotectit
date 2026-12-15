@@ -1,0 +1,13 @@
+---
+import ListView from '../../../views/ListView.astro';
+import { published } from '../../../posts';
+import { tagSlug, UI } from '../../../i18n';
+export async function getStaticPaths() {
+  const posts = await published('en');
+  const tags = new Map<string, string>();
+  posts.forEach((p) => p.data.tags.forEach((t) => tags.set(tagSlug(t), t)));
+  return [...tags].map(([tag, label]) => ({ params: { tag }, props: { label, posts: posts.filter((p) => p.data.tags.some((t) => tagSlug(t) === tag)) } }));
+}
+const { label, posts } = Astro.props;
+---
+<ListView lang="en" kicker={UI['en'].tags} title={'#' + label} posts={posts} />

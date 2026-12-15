@@ -3,6 +3,19 @@ title: "VPN e inspección de tráfico postcuánticas en FortiOS 8"
 description: "Cómo agregar ML-KEM-768 y PPK a un túnel IPsec IKEv2, y cómo comprobar que la inspección SSL ya negocia un intercambio híbrido X25519MLKEM768."
 publishDate: 2026-12-15
 categoria: proteccion
+translationKey: pqc-fortios-8
+nivel: intermedio
+productos: [FortiGate]
+tldr:
+  - "Un atacante puede capturar hoy tu VPN cifrada y descifrarla cuando tenga una computadora cuántica."
+  - "FortiOS 8 agrega ML-KEM-768 y PPK al túnel IKEv2, y negocia TLS 1.3 híbrido X25519MLKEM768 en la inspección SSL."
+  - "Verificado con <code>diagnose vpn ike gateway list</code> (PPK yes, PQC-KEM yes) y con el log SSL (kxcurve X25519MLKEM768)."
+probado:
+  fecha: 2026-12-10
+  versiones: ["FortiOS 8.0.2"]
+  tiempo: "60 min"
+  licencias: "Ninguna adicional"
+videoLang: es
 tags: [FortiGate, FortiOS 8, IPsec, ML-KEM, PPK, Inspección SSL]
 video: /posts/vpn-postcuantica-fortios-8/video.mp4
 cover: /posts/vpn-postcuantica-fortios-8/portada.jpg

@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import LangBadge from '../components/LangBadge.astro';
+import { UI, ROUTES, CAT_LABEL, fmtDate, type Lang } from '../i18n';
+import { published, urlOf, langOf } from '../posts';
+const { lang } = Astro.props as { lang: Lang };
+const t = UI[lang];
+const posts = await published(lang);
+const byYear = Map.groupBy ? Map.groupBy(posts, (p) => p.data.publishDate.getUTCFullYear()) : new Map([[0, posts]]);
+---
+<Base lang={lang} title={t.archive} altUrl={ROUTES[t.otherLang].archive}>
+  <section class="page-head"><div class="wrap wide"><h1>{t.archive}</h1><p class="hero-text">{t.postsIn(posts.length)}</p></div></section>
+  <div class="wrap wide block">
+    {[...byYear.entries()].map(([y, ps]) => (
+      <section class="year">
+        <h2>{y}</h2>
+        <ul class="archive">
+          {ps.map((p) => (
+            <li>
+              <time>{fmtDate(p.data.publishDate, lang)}</time>
+              <a href={urlOf(p)}>{p.data.title}</a>
+              <span class={`chip ${p.data.categoria}`}>{CAT_LABEL[lang][p.data.categoria]}</span>
+              <LangBadge lang={langOf(p)} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>

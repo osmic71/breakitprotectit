@@ -1,0 +1,105 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import LangBadge from '../components/LangBadge.astro';
+import PostCard from '../components/PostCard.astro';
+import { UI, ROUTES, CAT_SLUG, CAT_LABEL, fmtDate, tagSlug, type Lang } from '../i18n';
+import { published, translationOf, readingMinutes, urlOf, type Post } from '../posts';
+const { post, lang } = Astro.props as { post: Post; lang: Lang };
+const t = UI[lang];
+const d = post.data;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
+const tr = await translationOf(post);
+const all = await published(lang);
+const i = all.findIndex((p) => p.id === post.id);
+const newer = i > 0 ? all[i - 1] : undefined;
+const older = i >= 0 && i < all.length - 1 ? all[i + 1] : undefined;
+const related = all.filter((p) => p.id !== post.id && p.data.categoria === d.categoria).slice(0, 2);
+const catHref = `${ROUTES[lang].cat}${CAT_SLUG[lang][d.categoria]}/`;
+const others = d.serie ? all.filter((p) => p.data.serie === d.serie).sort((a, b) => (a.data.parte ?? 0) - (b.data.parte ?? 0)) : [];
+const showEthics = d.categoria === 'ataques' || d.categoria === 'secops';
+const pr = d.probado;
+const site = Astro.site!;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'BlogPosting', headline: d.title, description: d.description, inLanguage: lang,
+      datePublished: d.publishDate.toISOString(), dateModified: (d.updatedDate ?? d.publishDate).toISOString(),
+      image: d.cover ? new URL(d.cover, site).href : undefined, mainEntityOfPage: new URL(urlOf(post), site).href,
+      keywords: d.tags.join(', '), articleSection: CAT_LABEL[lang][d.categoria],
+      author: { '@type': 'Person', name: 'Osmin Oliva', url: new URL(ROUTES[lang].about, site).href },
+      ...(tr ? { workTranslation: { '@id': new URL(urlOf(tr), site).href } } : {}) },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t.home, item: new URL(ROUTES[lang].home, site).href },
+      { '@type': 'ListItem', position: 2, name: CAT_LABEL[lang][d.categoria], item: new URL(catHref, site).href },
+      { '@type': 'ListItem', position: 3, name: d.title } ] },
+  ],
+};
+const videoNote = d.video && d.videoLang ? t.videoNote(d.videoLang) : '';
+---
+<Base lang={lang} title={d.title} description={d.description} image={d.cover} type="article" altUrl={tr ? urlOf(tr) : undefined} jsonld={jsonld}>
+  <div class="wrap wide post-layout">
+    <article class="post">
+      <nav class="crumbs"><a href={ROUTES[lang].home}>{t.home}</a> / <a href={catHref}>{CAT_LABEL[lang][d.categoria]}</a></nav>
+      <div class="post-tags-top">
+        <a class={`chip ${d.categoria}`} href={catHref}>{CAT_LABEL[lang][d.categoria]}</a>
+        <LangBadge lang={lang} />
+        {d.serie && <a class="chip" href={`${ROUTES[lang].series}#${tagSlug(d.serie)}`}>{t.serie}: {d.serie}{d.parte && ` · ${t.part(d.parte)}`}</a>}
+      </div>
+      <h1>{d.title}</h1>
+      <p class="lead">{d.description}</p>
+      <div class="meta">
+        {fmtDate(d.publishDate, lang)} · {t.readingTime(readingMinutes(post))} · {t.level[d.nivel]}
+        {d.updatedDate && <> · {t.updated} {fmtDate(d.updatedDate, lang)}</>}
+      </div>
+      {tr && <a class="translation" href={urlOf(tr)} hreflang={t.otherLang} lang={t.otherLang}><LangBadge lang={t.otherLang} /> {t.translation} →</a>}
+      {d.tldr.length > 0 && (
+        <div class="tldr"><p class="box-title">{t.tldr}</p><ul>{d.tldr.map((x) => <li set:html={x} />)}</ul></div>
+      )}
+      {(d.productos.length > 0 || pr || d.attack.length > 0) && (
+        <dl class="sheet">
+          <p class="box-title">{t.sheet}</p>
+          {d.productos.length > 0 && <div><dt>{t.products}</dt><dd>{d.productos.join(' · ')}</dd></div>}
+          {pr?.versiones?.length ? <div><dt>{t.versions}</dt><dd>{pr.versiones.join(' · ')}</dd></div> : null}
+          {pr?.fecha && <div><dt>{t.testedOn}</dt><dd>{fmtDate(pr.fecha, lang)}</dd></div>}
+          {pr?.tiempo && <div><dt>{t.labTime}</dt><dd>{pr.tiempo}</dd></div>}
+          {pr?.licencias && <div><dt>{t.licenses}</dt><dd>{pr.licencias}</dd></div>}
+          <div><dt>{t.levelL}</dt><dd>{t.level[d.nivel]}</dd></div>
+          {d.attack.length > 0 && <div><dt>{t.attackL}</dt><dd>{d.attack.map((id) => <a href={`https://attack.mitre.org/techniques/${id.replace('.', '/')}/`} rel="noopener">{id}</a>)}</dd></div>}
+          {d.atlas.length > 0 && <div><dt>{t.atlasL}</dt><dd>{d.atlas.map((id) => <a href={`https://atlas.mitre.org/techniques/${id}`} rel="noopener">{id}</a>)}</dd></div>}
+        </dl>
+      )}
+      {showEthics && <aside class="ethics"><strong>{t.ethicsTitle}.</strong> {t.ethics}</aside>}
+      {others.length > 1 && (
+        <nav class="series-box"><p class="box-title">{t.serie}: {d.serie}</p><ol>{others.map((p) => <li>{p.id === post.id ? <strong>{p.data.title}</strong> : <a href={urlOf(p)}>{p.data.title}</a>}</li>)}</ol></nav>
+      )}
+      {d.video && (
+        <figure class="video">
+          <video controls preload="metadata" playsinline poster={d.cover} src={d.video}></video>
+          {videoNote && <figcaption>{videoNote}</figcaption>}
+        </figure>
+      )}
+      <div class="prose"><Content /></div>
+      {d.tags.length > 0 && (
+        <p class="tag-list"><strong>{t.tags}:</strong> {d.tags.map((g) => <a href={`${ROUTES[lang].tag}${tagSlug(g)}/`}>#{g}</a>)}</p>
+      )}
+      <nav class="prevnext">
+        {older ? <a href={urlOf(older)}><small>← {t.prev}</small>{older.data.title}</a> : <span></span>}
+        {newer ? <a class="r" href={urlOf(newer)}><small>{t.next} →</small>{newer.data.title}</a> : <span></span>}
+      </nav>
+    </article>
+    {toc.length > 2 && (
+      <aside class="toc">
+        <p>{t.toc}</p>
+        <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </aside>
+    )}
+  </div>
+  {related.length > 0 && (
+    <section class="wrap wide block">
+      <h2 class="section-title">{t.related}</h2>
+      <div class="grid">{related.map((p) => <PostCard post={p} lang={lang} />)}</div>
+    </section>
+  )}
+</Base>

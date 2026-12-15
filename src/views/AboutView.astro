@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import { UI, ROUTES, SITE, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const t = UI[lang];
+const es = lang === 'es';
+const site = Astro.site!;
+
+const trayectoria = es ? [
+  ['2023 – hoy', 'Systems Engineer', 'Fortinet', 'Ingeniería de preventa para clientes y partners de la región: arquitectura, pruebas de concepto, laboratorios y talleres técnicos.'],
+  ['2021 – 2023', 'Administrador de seguridad', 'Instituto Guatemalteco de Seguridad Social (IGSS)', 'Responsable de la ciberseguridad de la institución: firewalls, SIEM, WAF, antispam y antivirus, pruebas de vulnerabilidad y nuevos proyectos de seguridad.'],
+  ['2019 – 2021', 'SOC Project Engineer', 'Claro Guatemala', 'Implementación, arquitectura y soporte nivel 2 de productos de seguridad; administración de la plataforma anti-DDoS y de la plataforma WiFi.'],
+  ['2011 – 2020', 'De HelpDesk a SOC Engineer', 'Telefónica Móviles Guatemala', 'Nueve años desde la mesa de ayuda corporativa, pasando por provisión y NOC nivel 3 (MPLS, SDH, enrutamiento), hasta coordinar el Security Operations Center.'],
+] : [
+  ['2023 – now', 'Systems Engineer', 'Fortinet', 'Presales engineering for customers and partners in the region: architecture, proofs of concept, labs and technical workshops.'],
+  ['2021 – 2023', 'Security Administrator', 'Guatemalan Social Security Institute (IGSS)', 'Owned the institution’s cybersecurity: firewalls, SIEM, WAF, antispam and antivirus, vulnerability testing and new security projects.'],
+  ['2019 – 2021', 'SOC Project Engineer', 'Claro Guatemala', 'Implementation, architecture and level-2 support of security products; ran the anti-DDoS and WiFi platforms.'],
+  ['2011 – 2020', 'From HelpDesk to SOC Engineer', 'Telefónica Móviles Guatemala', 'Nine years from the corporate help desk, through provisioning and level-3 NOC (MPLS, SDH, routing), to coordinating the Security Operations Center.'],
+];
+const educacion = es ? [
+  ['Maestría en Administración de Proyectos', 'Universidad Mariano Gálvez', '2020'],
+  ['Maestría en Tecnologías de la Información (Seguridad de la Información)', 'Universidad Galileo', '2018'],
+  ['Ingeniería en Sistemas de Información', 'Universidad Mariano Gálvez', '2015'],
+] : [
+  ['MA in Project Management', 'Universidad Mariano Gálvez', '2020'],
+  ['MSc in Information Technology (Information Security)', 'Universidad Galileo', '2018'],
+  ['BSc in Information Systems Engineering', 'Universidad Mariano Gálvez', '2015'],
+];
+const certs = [
+  ['Fortinet SASE 26 Architect Assessment', '2026'],
+  ['Fortinet Certified Solution Specialist – Secure Access Service Edge', '2025'],
+  ['Fortinet Certified Solution Specialist – OT Security', '2024'],
+  ['Fortinet Certified Solution Specialist – Network Security', '2023'],
+  ['Fortinet Certified Professional – Security Operations', '2023'],
+  ['Fortinet SD-WAN 7.0 Architect', '2023'],
+  ['Fortinet FortiGate 7.2 Administrator', '2023'],
+];
+const jsonld = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: {
+  '@type': 'Person', name: 'Osmin Oliva', alternateName: 'Osmin Otoniel Oliva Córdova', jobTitle: 'Systems Engineer',
+  worksFor: { '@type': 'Organization', name: 'Fortinet' }, address: { '@type': 'PostalAddress', addressCountry: 'GT' },
+  alumniOf: ['Universidad Mariano Gálvez', 'Universidad Galileo'], url: new URL(ROUTES[lang].about, site).href, sameAs: [SITE.linkedin] } };
+---
+<Base lang={lang} title={t.about} altUrl={ROUTES[t.otherLang].about} jsonld={jsonld}
+  description={es ? 'Osmin Oliva, Systems Engineer en Fortinet. Más de 15 años en redes y ciberseguridad en Guatemala.' : 'Osmin Oliva, Systems Engineer at Fortinet. 15+ years in networking and cybersecurity in Guatemala.'}>
+  <div class="wrap about">
+    <div class="bio-head">
+      <div class="avatar" aria-hidden="true">OO</div>
+      <div>
+        <h1>Osmin Oliva</h1>
+        <p class="role">Systems Engineer · Fortinet · Guatemala</p>
+        <a class="li-btn" href={SITE.linkedin} rel="me noopener" target="_blank">LinkedIn ↗</a>
+      </div>
+    </div>
+    {es ? (
+      <p class="lead">Llevo más de 15 años entre redes y ciberseguridad. Empecé en la mesa de ayuda de un operador, pasé por el NOC y el SOC, estuve a cargo de la seguridad de una institución pública y hoy diseño arquitecturas de seguridad con clientes y partners en la región.</p>
+    ) : (
+      <p class="lead">I've spent over 15 years in networking and cybersecurity. I started at a carrier's help desk, moved through the NOC and the SOC, ran security for a public institution, and today I design security architectures with customers and partners across the region.</p>
+    )}
+    <p>{es
+      ? 'Este blog es mi cuaderno de laboratorio: lo que monto, rompo y protejo cada semana, contado con la evidencia que lo respalda.'
+      : 'This blog is my lab notebook: what I build, break and protect every week, told with the evidence behind it.'}</p>
+
+    <h2>{es ? 'Trayectoria' : 'Career'}</h2>
+    <ol class="timeline">
+      {trayectoria.map(([y, r, o, d]) => <li><span class="when">{y}</span><div><strong>{r}</strong> · {o}<p>{d}</p></div></li>)}
+    </ol>
+
+    <h2>{es ? 'Formación' : 'Education'}</h2>
+    <ul class="plain">{educacion.map(([g, u, y]) => <li><strong>{g}</strong> · {u} <span class="muted">({y})</span></li>)}</ul>
+
+    <h2>{es ? 'Certificaciones' : 'Certifications'}</h2>
+    <ul class="plain">{certs.map(([c, y]) => <li>{c} <span class="muted">({y})</span></li>)}</ul>
+
+    <h2>{es ? 'Sobre este blog' : 'About this blog'}</h2>
+    {es ? (<>
+      <p>Cada post sigue el mismo método: <strong>lo rompo</strong> (el ataque o el problema), <strong>lo observo</strong> (qué se ve en la red, en los logs y en el SOC) y <strong>lo protejo</strong> (la configuración que lo resuelve, con la evidencia de que funciona).</p>
+      <p>Escribo en español y publico también en inglés. Cada post lleva la etiqueta <strong>ES</strong> o <strong>EN</strong> y, si existe la traducción, un enlace directo a ella.</p>
+      <p class="muted">Las opiniones son personales y no representan a mi empleador. Detalles en el <a href={ROUTES.es.legal}>aviso legal</a>.</p>
+    </>) : (<>
+      <p>Every post follows the same method: <strong>break it</strong> (the attack or the problem), <strong>watch it</strong> (what shows up in the network, the logs and the SOC) and <strong>protect it</strong> (the configuration that fixes it, with evidence that it works).</p>
+      <p>I write in Spanish and also publish in English. Every post carries an <strong>ES</strong> or <strong>EN</strong> label and, when a translation exists, a direct link to it.</p>
+      <p class="muted">Opinions are my own and do not represent my employer. Details in the <a href={ROUTES.en.legal}>legal notice</a>.</p>
+    </>)}
+  </div>
+</Base>

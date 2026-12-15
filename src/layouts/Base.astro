@@ -1,37 +1,75 @@
 ---
 import '../styles/global.css';
-import { SITE } from '../lib';
-interface Props { title?: string; description?: string; image?: string }
-const { title, description = SITE.tagline, image } = Astro.props;
-const full = title ? `${title} · ${SITE.title}` : `${SITE.title} — ${SITE.tagline}`;
+import { SITE, UI, ROUTES, CAT_SLUG, CAT_LABEL, type Lang } from '../i18n';
+import { CATEGORIAS } from '../content.config';
+interface Props { lang: Lang; title?: string; description?: string; image?: string; altUrl?: string; type?: string; jsonld?: object }
+const { lang, title, description = UI[lang].tagline, image, altUrl, type = 'website', jsonld } = Astro.props;
+const t = UI[lang];
+const other = t.otherLang;
+const full = title ? `${title} · ${SITE.brand}` : `${SITE.brand} — ${t.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const otherHref = altUrl ?? ROUTES[other].home;
+const path = Astro.url.pathname;
 ---
 <!doctype html>
-<html lang="es">
+<html lang={lang}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{full}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
+  {altUrl && <link rel="alternate" hreflang={lang} href={canonical} />}
+  {altUrl && <link rel="alternate" hreflang={other} href={new URL(altUrl, Astro.site)} />}
+  {altUrl && <link rel="alternate" hreflang="x-default" href={lang === 'es' ? canonical : new URL(altUrl, Astro.site)} />}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
-  <meta property="og:type" content="article" />
-  <meta property="og:title" content={title ?? SITE.title} />
+  <link rel="alternate" type="application/rss+xml" title={`${SITE.brand} (${t.langShort})`} href={ROUTES[lang].rss} />
+  <meta property="og:type" content={type} />
+  <meta property="og:locale" content={lang === 'es' ? 'es_LA' : 'en_US'} />
+  <meta property="og:title" content={title ?? SITE.brand} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="author" content={SITE.author} />
+  {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
 </head>
 <body>
-  <header class="site"><div class="wrap">
-    <a class="brand" href="/"><span class="b">Break it.</span> <span class="p">Protect it.</span></a>
-    <nav><a href="/">Posts</a><a href="/acerca/">Acerca</a><a href="/rss.xml">RSS</a></nav>
-  </div></header>
-  <main class="wrap"><slot /></main>
-  <footer class="site"><div class="wrap">
-    <p>{SITE.author} · Laboratorios probados en equipos reales, con evidencia.</p>
-    <p>Las opiniones son personales y no representan a mi empleador. Nada de lo publicado contiene información de clientes.</p>
-  </div></footer>
+  <a class="skip" href="#contenido">{t.skip}</a>
+  <header class="site">
+    <div class="wrap wide bar">
+      <a class="brand" href={ROUTES[lang].home}><span class="b">Break it.</span> <span class="p">Protect it.</span></a>
+      <nav class="main">
+        {CATEGORIAS.map((c) => {
+          const href = `${ROUTES[lang].cat}${CAT_SLUG[lang][c]}/`;
+          return <a href={href} class={path.startsWith(href) ? 'on' : ''}>{CAT_LABEL[lang][c]}</a>;
+        })}
+        <a href={ROUTES[lang].series} class={path.startsWith(ROUTES[lang].series) ? 'on' : ''}>{t.series}</a>
+        <a href={ROUTES[lang].archive} class={path.startsWith(ROUTES[lang].archive) ? 'on' : ''}>{t.archive}</a>
+        <a href={ROUTES[lang].about} class={path.startsWith(ROUTES[lang].about) ? 'on' : ''}>{t.about}</a>
+      </nav>
+      <div class="lang-switch" aria-label="Idioma / Language">
+        <span class="cur">{t.langShort}</span>
+        <a href={otherHref} hreflang={other} lang={other}>{UI[other].langShort}</a>
+      </div>
+    </div>
+  </header>
+  <main id="contenido"><slot /></main>
+  <footer class="site">
+    <div class="wrap wide foot">
+      <div>
+        <a class="brand small" href={ROUTES[lang].home}><span class="b">Break it.</span> <span class="p">Protect it.</span></a>
+        <p>{SITE.author} · {t.footer1}</p>
+        <p class="muted">{t.footer2}</p>
+      </div>
+      <div class="foot-links">
+        <a href={ROUTES[lang].archive}>{t.archive}</a>
+        <a href={ROUTES[lang].about}>{t.about}</a>
+        <a href={ROUTES[lang].legal}>{t.legal}</a>
+        <a href={ROUTES[lang].rss}>{t.rss} ({t.langShort})</a>
+        <a href={ROUTES[other].home} lang={other}>{UI[other].langName}</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
