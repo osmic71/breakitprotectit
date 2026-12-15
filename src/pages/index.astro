@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { publishedPosts, CAT_LABEL, SITE } from '../lib';
+import { CATEGORIAS } from '../content.config';
+const posts = await publishedPosts();
+---
+<Base>
+  <section class="hero">
+    <h1>Lo rompo, lo observo<br/>y lo protejo.</h1>
+    <p>{SITE.tagline} Un laboratorio nuevo cada semana.</p>
+    <div class="cats">{CATEGORIAS.map((c) => <a class={`chip ${c}`} href={`/categoria/${c}/`}>{CAT_LABEL[c]}</a>)}</div>
+  </section>
+  <PostList posts={posts} />
+</Base>

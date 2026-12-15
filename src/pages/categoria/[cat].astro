@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { publishedPosts, CAT_LABEL } from '../../lib';
+import { CATEGORIAS } from '../../content.config';
+export function getStaticPaths() { return CATEGORIAS.map((cat) => ({ params: { cat } })); }
+const { cat } = Astro.params;
+const posts = (await publishedPosts()).filter((p) => p.data.categoria === cat);
+---
+<Base title={CAT_LABEL[cat!]}>
+  <section class="hero"><h1>{CAT_LABEL[cat!]}</h1></section>
+  <PostList posts={posts} />
+</Base>
