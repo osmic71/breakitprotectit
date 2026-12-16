@@ -7,8 +7,8 @@ export const SITE = { author: 'Osmin Oliva', brand: 'Break it. Protect it.', lin
 
 /** Rutas por idioma: español en la raíz, inglés bajo /en/. */
 export const ROUTES = {
-  es: { home: '/', post: '/posts/', cat: '/categoria/', tag: '/etiqueta/', archive: '/archivo/', about: '/sobre-mi/', rss: '/rss.xml', series: '/series/', legal: '/aviso-legal/' },
-  en: { home: '/en/', post: '/en/posts/', cat: '/en/category/', tag: '/en/tag/', archive: '/en/archive/', about: '/en/about-me/', rss: '/en/rss.xml', series: '/en/series/', legal: '/en/legal/' },
+  es: { home: '/', post: '/posts/', cat: '/categoria/', tag: '/etiqueta/', archive: '/articulos/', about: '/sobre-mi/', rss: '/rss.xml', series: '/series/', legal: '/aviso-legal/' },
+  en: { home: '/en/', post: '/en/posts/', cat: '/en/category/', tag: '/en/tag/', archive: '/en/articles/', about: '/en/about-me/', rss: '/en/rss.xml', series: '/en/series/', legal: '/en/legal/' },
 } as const;
 
 export const CAT_SLUG: Record<Lang, Record<Categoria, string>> = {
@@ -47,8 +47,8 @@ export const UI = {
       ['Lo observo', 'Qué se ve en la red, en el firewall y en el SOC.'],
       ['Lo protejo', 'La configuración por GUI y CLI, con la prueba de que funciona.'],
     ],
-    latest: 'Último laboratorio', recent: 'Laboratorios recientes', categories: 'Temas', all: 'Ver todos',
-    archive: 'Archivo', about: 'Sobre mí', posts: 'Posts', rss: 'RSS',
+    latest: 'Último laboratorio', recent: 'Laboratorios recientes', categories: 'Categorías', all: 'Ver todos',
+    archive: 'Artículos', about: 'Sobre mí', categoriesNav: 'Categorías', menu: 'Menú', posts: 'Posts', rss: 'RSS',
     readingTime: (m: number) => `${m} min de lectura`, updated: 'Actualizado',
     toc: 'En este post', related: 'Sigue leyendo', prev: 'Anterior', next: 'Siguiente',
     translation: 'Read in English', availableIn: 'También en inglés',
@@ -77,8 +77,8 @@ export const UI = {
       ['Watch it', 'What shows up in the network, the firewall and the SOC.'],
       ['Protect it', 'The GUI and CLI configuration, with proof that it works.'],
     ],
-    latest: 'Latest lab', recent: 'Recent labs', categories: 'Topics', all: 'See all',
-    archive: 'Archive', about: 'About me', posts: 'Posts', rss: 'RSS',
+    latest: 'Latest lab', recent: 'Recent labs', categories: 'Categories', all: 'See all',
+    archive: 'Articles', about: 'About me', categoriesNav: 'Categories', menu: 'Menu', posts: 'Posts', rss: 'RSS',
     readingTime: (m: number) => `${m} min read`, updated: 'Updated',
     toc: 'In this post', related: 'Keep reading', prev: 'Previous', next: 'Next',
     translation: 'Leer en español', availableIn: 'Also in Spanish',
@@ -98,6 +98,23 @@ export const UI = {
     dateLocale: 'en-US',
   },
 };
+
+/**
+ * Menú principal. Para agregar una sección nueva (por ejemplo «Recursos» o «Charlas»),
+ * crea la página en src/pages/ y añade aquí una entrada { label, href } en el orden deseado.
+ * Una entrada con `children` se muestra como menú desplegable.
+ */
+export type NavItem = { label: string; href?: string; children?: { label: string; href: string; desc?: string }[] };
+export function nav(lang: Lang, cats: readonly Categoria[]): NavItem[] {
+  const t = UI[lang], r = ROUTES[lang];
+  return [
+    { label: t.home, href: r.home },
+    { label: t.archive, href: r.archive },
+    { label: t.categoriesNav, children: cats.map((c) => ({ label: CAT_LABEL[lang][c], href: `${r.cat}${CAT_SLUG[lang][c]}/`, desc: CAT_DESC[lang][c] })) },
+    { label: t.series, href: r.series },
+    { label: t.about, href: r.about },
+  ];
+}
 
 export function fmtDate(d: Date, lang: Lang) {
   return d.toLocaleDateString(UI[lang].dateLocale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });

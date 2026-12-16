@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { SITE, UI, ROUTES, CAT_SLUG, CAT_LABEL, type Lang } from '../i18n';
+import { SITE, UI, ROUTES, nav, type Lang } from '../i18n';
 import { CATEGORIAS } from '../content.config';
 interface Props { lang: Lang; title?: string; description?: string; image?: string; altUrl?: string; type?: string; jsonld?: object }
 const { lang, title, description = UI[lang].tagline, image, altUrl, type = 'website', jsonld } = Astro.props;
@@ -10,6 +10,8 @@ const full = title ? `${title} · ${SITE.brand}` : `${SITE.brand} — ${t.taglin
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const otherHref = altUrl ?? ROUTES[other].home;
 const path = Astro.url.pathname;
+const items = nav(lang, CATEGORIAS);
+const isOn = (href?: string) => !!href && (href === ROUTES[lang].home ? path === href : path.startsWith(href));
 ---
 <!doctype html>
 <html lang={lang}>
@@ -39,14 +41,20 @@ const path = Astro.url.pathname;
   <header class="site">
     <div class="wrap wide bar">
       <a class="brand" href={ROUTES[lang].home}><span class="b">Break it.</span> <span class="p">Protect it.</span></a>
-      <nav class="main">
-        {CATEGORIAS.map((c) => {
-          const href = `${ROUTES[lang].cat}${CAT_SLUG[lang][c]}/`;
-          return <a href={href} class={path.startsWith(href) ? 'on' : ''}>{CAT_LABEL[lang][c]}</a>;
-        })}
-        <a href={ROUTES[lang].series} class={path.startsWith(ROUTES[lang].series) ? 'on' : ''}>{t.series}</a>
-        <a href={ROUTES[lang].archive} class={path.startsWith(ROUTES[lang].archive) ? 'on' : ''}>{t.archive}</a>
-        <a href={ROUTES[lang].about} class={path.startsWith(ROUTES[lang].about) ? 'on' : ''}>{t.about}</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal">{t.menu}</button>
+      <nav class="main" id="menu-principal" aria-label={t.menu}>
+        <ul>
+          {items.map((it) => it.children ? (
+            <li class={`has-sub${it.children.some((c) => isOn(c.href)) ? ' on' : ''}`}>
+              <button type="button" class="sub-btn" aria-expanded="false" aria-haspopup="true">{it.label}<span class="caret" aria-hidden="true"></span></button>
+              <ul class="sub">
+                {it.children.map((c) => <li><a href={c.href} class={isOn(c.href) ? 'on' : ''}><span class="sub-l">{c.label}</span>{c.desc && <span class="sub-d">{c.desc}</span>}</a></li>)}
+              </ul>
+            </li>
+          ) : (
+            <li><a href={it.href} class={isOn(it.href) ? 'on' : ''} aria-current={isOn(it.href) ? 'page' : undefined}>{it.label}</a></li>
+          ))}
+        </ul>
       </nav>
       <div class="lang-switch" aria-label="Idioma / Language">
         <span class="cur">{t.langShort}</span>
@@ -71,5 +79,17 @@ const path = Astro.url.pathname;
       </div>
     </div>
   </footer>
+  <script is:inline>
+    (() => {
+      const bar = document.querySelector('header.site');
+      const mb = bar.querySelector('.menu-btn');
+      mb.addEventListener('click', () => { const o = bar.classList.toggle('open'); mb.setAttribute('aria-expanded', o); });
+      bar.querySelectorAll('.sub-btn').forEach((b) => b.addEventListener('click', (e) => {
+        e.stopPropagation(); const li = b.parentElement; const o = li.classList.toggle('expanded'); b.setAttribute('aria-expanded', o);
+      }));
+      document.addEventListener('click', () => bar.querySelectorAll('.has-sub.expanded').forEach((li) => { li.classList.remove('expanded'); li.querySelector('.sub-btn').setAttribute('aria-expanded', 'false'); }));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.body.click(); });
+    })();
+  </script>
 </body>
 </html>

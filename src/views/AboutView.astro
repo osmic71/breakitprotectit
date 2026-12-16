@@ -5,6 +5,9 @@ const { lang } = Astro.props as { lang: Lang };
 const t = UI[lang];
 const es = lang === 'es';
 const site = Astro.site!;
+// Foto: deja el archivo en public/images/osmin.jpg y aparece sola; si no existe, se muestran las iniciales.
+import { existsSync } from 'node:fs';
+const photo = existsSync('public/images/osmin.jpg') ? '/images/osmin.jpg' : null;
 
 const trayectoria = es ? [
   ['2023 – hoy', 'Systems Engineer', 'Fortinet', 'Ingeniería de preventa para clientes y partners de la región: arquitectura, pruebas de concepto, laboratorios y talleres técnicos.'],
@@ -38,13 +41,13 @@ const certs = [
 const jsonld = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: {
   '@type': 'Person', name: 'Osmin Oliva', alternateName: 'Osmin Otoniel Oliva Córdova', jobTitle: 'Systems Engineer',
   worksFor: { '@type': 'Organization', name: 'Fortinet' }, address: { '@type': 'PostalAddress', addressCountry: 'GT' },
-  alumniOf: ['Universidad Mariano Gálvez', 'Universidad Galileo'], url: new URL(ROUTES[lang].about, site).href, sameAs: [SITE.linkedin] } };
+  alumniOf: ['Universidad Mariano Gálvez', 'Universidad Galileo'], url: new URL(ROUTES[lang].about, site).href, ...(photo ? { image: new URL(photo, site).href } : {}), sameAs: [SITE.linkedin] } };
 ---
 <Base lang={lang} title={t.about} altUrl={ROUTES[t.otherLang].about} jsonld={jsonld}
   description={es ? 'Osmin Oliva, Systems Engineer en Fortinet. Más de 15 años en redes y ciberseguridad en Guatemala.' : 'Osmin Oliva, Systems Engineer at Fortinet. 15+ years in networking and cybersecurity in Guatemala.'}>
   <div class="wrap about">
     <div class="bio-head">
-      <div class="avatar" aria-hidden="true">OO</div>
+      {photo ? <img class="avatar photo" src={photo} alt="Osmin Oliva" width="132" height="132" /> : <div class="avatar" aria-hidden="true">OO</div>}
       <div>
         <h1>Osmin Oliva</h1>
         <p class="role">Systems Engineer · Fortinet · Guatemala</p>

@@ -44,3 +44,8 @@ GitHub desactiva los workflows programados de un repo público tras 60 días sin
 ## Bilingüe y estructura
 
 Los posts en español van en `src/content/posts/es/` y los de inglés en `src/content/posts/en/`; una traducción comparte el mismo `translationKey`. Plantillas por tema en `plantillas/` y criterios en [docs/guia-editorial.md](docs/guia-editorial.md).
+
+## Menú y foto
+
+- **Menú principal:** se define en `nav()` dentro de `src/i18n.ts`. Para agregar una sección, crea la página en `src/pages/` (y su versión en `src/pages/en/`) y añade una entrada `{ label, href }`. Una entrada con `children` se muestra como menú desplegable.
+- **Foto de «Sobre mí»:** guarda la imagen cuadrada en `public/images/osmin.jpg`; si no existe, se muestran las iniciales.
