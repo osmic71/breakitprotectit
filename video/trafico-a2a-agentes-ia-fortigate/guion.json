@@ -9,6 +9,11 @@
       "texto": "Esta semana quise poner a prueba qué pasa cuando los que hablan son agentes de IA entre ellos, y uno no está autorizado."
     },
     {
+      "img": "arquitectura.png",
+      "titulo": "La arquitectura",
+      "texto": "El escenario: los mensajes A2A pasan por el FortiGate, que acepta a los agentes registrados y niega al intruso."
+    },
+    {
       "img": "10-agenthub-cinco-publicados.jpg",
       "titulo": "El escenario",
       "texto": "Una oficina con cinco agentes publicados. Y uno más en la red que nadie creó: helper-sync."

@@ -39,6 +39,8 @@ Banning everything does not work, because the business needs AI. My goal in this
 
 I combined three FortiGate techniques, each with its own scope:
 
+[![Lab architecture: the desktop reaches the Internet through FortiGate, which allows Gemini, blocks ChatGPT and the test-card upload, and logs the prompt](/posts/shadow-ai-fortigate/arquitectura-en.png)](/posts/shadow-ai-fortigate/arquitectura-en.png)
+
 | Technique | What it sees | What I used it for |
 |---|---|---|
 | **Web Filter** | The site and its FortiGuard category | Block the whole AI category |

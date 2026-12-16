@@ -37,6 +37,8 @@ It is the usual shadow IT, but with machines that are allowed to act.
 
 ## Lab and data source
 
+[![Lab architecture: Acme Desk talks A2A to the agents through FortiGate, which accepts registered agents and denies helper-sync](/posts/trafico-a2a-agentes-ia-fortigate/arquitectura-en.png)](/posts/trafico-a2a-agentes-ia-fortigate/arquitectura-en.png)
+
 | Component | Address | Role |
 |---|---|---|
 | FortiGate (FortiOS 8.0.2) | `10.21.1.4` | Door guard; `port2` WAN, `port1` LAN |

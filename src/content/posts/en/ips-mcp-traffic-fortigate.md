@@ -36,6 +36,8 @@ The problem is that a language model writes those arguments, and a model can be 
 
 In my lab the scenario looks like this:
 
+[![Lab architecture: only the agent reaches the MCP server through AGENTE_a_MCP; any other source hits the implicit deny and IPS drops the malicious call](/posts/ips-trafico-mcp-fortigate/arquitectura-en.png)](/posts/ips-trafico-mcp-fortigate/arquitectura-en.png)
+
 | Piece | Address | Role |
 |---|---|---|
 | Acme Desk (the agent) | 100.64.1.20 | MCP client: decides which tool to call |

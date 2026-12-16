@@ -9,6 +9,11 @@
       "texto": "Esta semana quise poner a prueba las herramientas que usa un agente por MCP: cada llamada es un JSON con una herramienta y sus argumentos."
     },
     {
+      "img": "arquitectura.png",
+      "titulo": "La arquitectura",
+      "texto": "El escenario: solo el agente llega al servidor MCP a través del FortiGate; cualquier otro origen se queda afuera."
+    },
+    {
       "img": "06-cli-ips-version-despues.jpg",
       "titulo": "Paso 1 · Firmas IPS",
       "texto": "Primero, que el IPS tenga firmas de verdad. La línea que importa es Attack Extended Definitions."

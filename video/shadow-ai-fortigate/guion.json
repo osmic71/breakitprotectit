@@ -9,6 +9,11 @@
       "texto": "Esta semana quise poner a prueba la IA que los empleados usan por su cuenta: ¿puedo verla, leer qué le escriben y bloquear una sin cortar la otra?"
     },
     {
+      "img": "arquitectura.png",
+      "titulo": "La arquitectura",
+      "texto": "El escenario: el escritorio sale a Internet por el FortiGate, que decide qué IA se permite, cuál se bloquea y registra lo que se escribe."
+    },
+    {
       "img": "09-appctl-perfil-monitor.jpg",
       "titulo": "Paso 1 · Application Control",
       "texto": "Primero, un perfil de Application Control con la categoría de IA generativa en modo monitor. Aún no bloqueo nada: solo quiero ver."

@@ -33,10 +33,7 @@ En la parte 3 puse un IPS en el camino hacia el servidor MCP y descubrí que sol
 
 Este post es la defensa en profundidad: un WAF que entiende MCP. Publico el servidor detrás de **FortiWeb 8.0.8**, lo pongo a mirar los argumentos de cada herramienta, ataco, paso de alerta a bloqueo y compruebo que nadie puede rodearlo.
 
-```text
-Acme Desk (100.64.1.20)  ->  FortiGate (port2 -> port1)  ->  FortiWeb VIP 10.30.1.10:80  ->  MCP 10.40.1.210:7000
-        agente                 AGENTE_a_FWB                      MCP_SERVER_POLICY               servidor real
-```
+[![Arquitectura del laboratorio: el agente pasa por el FortiGate al FortiWeb y de ahí al servidor MCP; el camino directo está cerrado](/posts/mcp-fortiweb-waf-agentes/arquitectura.png)](/posts/mcp-fortiweb-waf-agentes/arquitectura.png)
 
 - **Alcance:** laboratorio propio. El agente es **Acme Desk**, un cliente MCP de pruebas; el servidor MCP tiene herramientas vulnerables a propósito (consulta de usuarios, ping, lectura de archivos, hora).
 - **Fuera de alcance:** el diálogo del agente con el modelo de lenguaje (prompt injection, fugas en la respuesta). Eso es otra capa.

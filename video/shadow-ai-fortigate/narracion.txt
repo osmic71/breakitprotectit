@@ -1,29 +1,31 @@
 [00] Esta semana quise poner a prueba la IA que los empleados usan por su cuenta: ¿puedo verla, leer qué le escriben y bloquear una sin cortar la otra?
 
-[01] Primero, un perfil de Application Control con la categoría de IA generativa en modo monitor. Aún no bloqueo nada: solo quiero ver.
+[01] El escenario: el escritorio sale a Internet por el FortiGate, que decide qué IA se permite, cuál se bloquea y registra lo que se escribe.
 
-[02] En el filtro web, la categoría de inteligencia artificial también en monitor.
+[02] Primero, un perfil de Application Control con la categoría de IA generativa en modo monitor. Aún no bloqueo nada: solo quiero ver.
 
-[03] Y una excepción: Gemini es la herramienta aprobada, así que va como Exempt.
+[03] En el filtro web, la categoría de inteligencia artificial también en monitor.
 
-[04] Los dos perfiles van en la política de salida a Internet.
+[04] Y una excepción: Gemini es la herramienta aprobada, así que va como Exempt.
 
-[05] Sin descifrar HTTPS solo veo el sitio. Con deep inspection, el FortiGate ve lo que viaja dentro.
+[05] Los dos perfiles van en la política de salida a Internet.
 
-[06] Y aquí está: el log guarda el texto que el empleado escribió en Gemini.
+[06] Sin descifrar HTTPS solo veo el sitio. Con deep inspection, el FortiGate ve lo que viaja dentro.
 
-[07] En FortiView veo quién usa qué aplicación de IA, y el prompt de cada sesión.
+[07] Y aquí está: el log guarda el texto que el empleado escribió en Gemini.
 
-[08] Ahora sí: la categoría de inteligencia artificial pasa a bloqueo.
+[08] En FortiView veo quién usa qué aplicación de IA, y el prompt de cada sesión.
 
-[09] ChatGPT queda bloqueado con la página de FortiGuard.
+[09] Ahora sí: la categoría de inteligencia artificial pasa a bloqueo.
 
-[10] Gemini, la herramienta aprobada, sigue funcionando.
+[10] ChatGPT queda bloqueado con la página de FortiGuard.
 
-[11] Y el log deja la evidencia: equipo, categoría, política y acción.
+[11] Gemini, la herramienta aprobada, sigue funcionando.
 
-[12] Como capa extra, DLP con OCR revisa las imágenes que se suben a la IA.
+[12] Y el log deja la evidencia: equipo, categoría, política y acción.
 
-[13] Una foto con una tarjeta de prueba se bloquea antes de salir.
+[13] Como capa extra, DLP con OCR revisa las imágenes que se suben a la IA.
 
-[14] Sin descifrar el tráfico, la IA es invisible. Con FortiGate la ves, la lees y decides cuál se usa. En la parte dos: agentes que hablan entre ellos.
+[14] Una foto con una tarjeta de prueba se bloquea antes de salir.
+
+[15] Sin descifrar el tráfico, la IA es invisible. Con FortiGate la ves, la lees y decides cuál se usa. En la parte dos: agentes que hablan entre ellos.

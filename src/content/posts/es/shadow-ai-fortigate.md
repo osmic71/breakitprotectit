@@ -39,6 +39,8 @@ Prohibirlo todo no funciona, porque el negocio necesita IA. Mi objetivo en este 
 
 Combiné tres técnicas del FortiGate, cada una con su alcance:
 
+[![Arquitectura del laboratorio: el escritorio sale a Internet por el FortiGate, que permite Gemini, bloquea ChatGPT y la subida con la tarjeta de prueba, y registra el prompt](/posts/shadow-ai-fortigate/arquitectura.png)](/posts/shadow-ai-fortigate/arquitectura.png)
+
 | Técnica | Qué ve | Para qué la usé |
 |---|---|---|
 | **Web Filter** | El sitio y su categoría FortiGuard | Bloquear la categoría de IA completa |

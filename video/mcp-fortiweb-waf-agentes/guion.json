@@ -9,6 +9,11 @@
       "texto": "Esta semana quise poner a prueba un WAF que entiende MCP, para cubrir lo que el IPS del firewall no ve."
     },
     {
+      "img": "arquitectura.png",
+      "titulo": "La arquitectura",
+      "texto": "El escenario: el agente pasa por el FortiGate al FortiWeb, y solo el FortiWeb llega al servidor MCP."
+    },
+    {
       "img": "09-fwb-pool-servidor.jpg",
       "titulo": "Paso 1 · Server pool",
       "texto": "En FortiWeb registro el servidor MCP en un server pool."

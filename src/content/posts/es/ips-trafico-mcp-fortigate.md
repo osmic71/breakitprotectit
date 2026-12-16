@@ -36,6 +36,8 @@ El problema es que esos argumentos los escribe un modelo de lenguaje, y al model
 
 En mi laboratorio el escenario es este:
 
+[![Arquitectura del laboratorio: solo el agente llega al servidor MCP por AGENTE_a_MCP; otro origen cae en el deny implícito y el IPS corta la llamada con ataque](/posts/ips-trafico-mcp-fortigate/arquitectura.png)](/posts/ips-trafico-mcp-fortigate/arquitectura.png)
+
 | Pieza | Dirección | Papel |
 |---|---|---|
 | Acme Desk (el agente) | 100.64.1.20 | Cliente MCP: decide qué herramienta llamar |
