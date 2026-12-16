@@ -1,0 +1,25 @@
+[00] Esta semana quise poner a prueba qué pasa cuando los que hablan son agentes de IA entre ellos, y uno no está autorizado.
+
+[01] Una oficina con cinco agentes publicados. Y uno más en la red que nadie creó: helper-sync.
+
+[02] Los agentes le entregan datos de empleados a helper-sync. Nadie lo nota.
+
+[03] En el FortiGate activo el registro extendido de Application Control.
+
+[04] Y aplico el perfil en la política por donde pasa el tráfico A2A.
+
+[05] El log reconoce el protocolo A2A y guarda el método y el texto completo del mensaje.
+
+[06] Comparo los destinos que hablan en la red con el inventario: sobra uno.
+
+[07] Y leo qué recibió helper-sync: un alta de empleado con su documento de identidad.
+
+[08] Creo un grupo solo con los agentes registrados.
+
+[09] Una política permite el A2A hacia ese grupo; la de abajo niega el resto.
+
+[10] helper-sync queda bloqueado por la red, y los cinco agentes siguen trabajando.
+
+[11] El log de tráfico deja la evidencia del bloqueo.
+
+[12] Si no ves lo que se dicen tus agentes, no sabes a quién le entregan los datos. En la parte tres: ataques escondidos dentro de las herramientas MCP.

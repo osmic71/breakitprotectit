@@ -1,0 +1,27 @@
+[00] Esta semana quise poner a prueba las herramientas que usa un agente por MCP: cada llamada es un JSON con una herramienta y sus argumentos.
+
+[01] Primero, que el IPS tenga firmas de verdad. La línea que importa es Attack Extended Definitions.
+
+[02] Un sensor IPS que bloquea severidad media, alta y crítica.
+
+[03] Una política para que solo el agente llegue al servidor MCP.
+
+[04] Con Application Control e IPS aplicados.
+
+[05] Deshabilito la política abierta. Cualquier otro origen cae en el deny implícito.
+
+[06] El log muestra qué herramienta llamó el agente y con qué argumentos.
+
+[07] Pero un comando escondido en el argumento pasa: el servidor devuelve el archivo de usuarios.
+
+[08] Y ninguna firma de fábrica lo detecta.
+
+[09] Así que escribo una firma personalizada de una línea.
+
+[10] La agrego al sensor en modo bloqueo.
+
+[11] El ataque se corta. Las llamadas legítimas siguen funcionando.
+
+[12] Y el IPS registra el evento como crítico, con acción dropped.
+
+[13] Un IPS con firmas a mano solo bloquea lo que le enseñas. En la parte cuatro: un WAF que entiende MCP.

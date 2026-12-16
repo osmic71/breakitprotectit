@@ -1,0 +1,72 @@
+{
+  "parte": "Parte 2 de 4",
+  "titulo": "Agentes A2A con FortiGate",
+  "sub": "Leer qué se piden los agentes y sacar al intruso",
+  "escenas": [
+    {
+      "img": "",
+      "titulo": "Esta semana",
+      "texto": "Esta semana quise poner a prueba qué pasa cuando los que hablan son agentes de IA entre ellos, y uno no está autorizado."
+    },
+    {
+      "img": "10-agenthub-cinco-publicados.jpg",
+      "titulo": "El escenario",
+      "texto": "Una oficina con cinco agentes publicados. Y uno más en la red que nadie creó: helper-sync."
+    },
+    {
+      "img": "12b-agenthub-traza-datos-entregados.jpg",
+      "titulo": "Lo rompo",
+      "texto": "Los agentes le entregan datos de empleados a helper-sync. Nadie lo nota."
+    },
+    {
+      "img": "14-cli-extended-log.jpg",
+      "titulo": "Paso 1 · Registro extendido",
+      "texto": "En el FortiGate activo el registro extendido de Application Control."
+    },
+    {
+      "img": "15-politica-editar-appctl.jpg",
+      "titulo": "Paso 2 · Perfil en la política",
+      "texto": "Y aplico el perfil en la política por donde pasa el tráfico A2A."
+    },
+    {
+      "img": "18-log-a2a-detalle.jpg",
+      "titulo": "Lo observo · El mensaje",
+      "texto": "El log reconoce el protocolo A2A y guarda el método y el texto completo del mensaje."
+    },
+    {
+      "img": "19-log-filtro-destinos.jpg",
+      "titulo": "Lo observo · Inventario",
+      "texto": "Comparo los destinos que hablan en la red con el inventario: sobra uno."
+    },
+    {
+      "img": "22-log-helper-sync-detalle.jpg",
+      "titulo": "Lo observo · Qué recibió",
+      "texto": "Y leo qué recibió helper-sync: un alta de empleado con su documento de identidad."
+    },
+    {
+      "img": "24-grupo-registrados.jpg",
+      "titulo": "Paso 3 · Agentes registrados",
+      "texto": "Creo un grupo solo con los agentes registrados."
+    },
+    {
+      "img": "27-politicas-orden.jpg",
+      "titulo": "Paso 4 · Permitir y negar",
+      "texto": "Una política permite el A2A hacia ese grupo; la de abajo niega el resto."
+    },
+    {
+      "img": "28b-agenthub-agentes-bloqueado.jpg",
+      "titulo": "Resultado",
+      "texto": "helper-sync queda bloqueado por la red, y los cinco agentes siguen trabajando."
+    },
+    {
+      "img": "29-log-forward-deny.jpg",
+      "titulo": "Evidencia",
+      "texto": "El log de tráfico deja la evidencia del bloqueo."
+    },
+    {
+      "img": "",
+      "titulo": "Lo que aprendí",
+      "texto": "Si no ves lo que se dicen tus agentes, no sabes a quién le entregan los datos. En la parte tres: ataques escondidos dentro de las herramientas MCP."
+    }
+  ]
+}

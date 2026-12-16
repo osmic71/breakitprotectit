@@ -19,6 +19,8 @@ probado:
   licencias: "IPS y Application Control (FortiGuard)"
 tags: [FortiGate, FortiOS 8, MCP, IPS, Firmas personalizadas, Application Control, Agentes de IA]
 cover: /posts/ips-trafico-mcp-fortigate/45-ips-detalle.jpg
+video: /posts/ips-trafico-mcp-fortigate/video.mp4
+videoLang: es
 draft: true
 ---
 

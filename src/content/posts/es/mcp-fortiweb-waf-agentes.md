@@ -20,6 +20,8 @@ probado:
 attack: [T1190]
 tags: [FortiWeb, FortiGate, MCP, WAF, Agentes de IA, Firmas, Inyección SQL]
 cover: /posts/mcp-fortiweb-waf-agentes/25-fwb-attack-log-sqli.jpg
+video: /posts/mcp-fortiweb-waf-agentes/video.mp4
+videoLang: es
 draft: true
 ---
 

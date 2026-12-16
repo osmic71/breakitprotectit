@@ -1,0 +1,77 @@
+{
+  "parte": "Parte 3 de 4",
+  "titulo": "MCP con FortiGate",
+  "sub": "Segmentar el servidor MCP y bloquear un ataque con IPS",
+  "escenas": [
+    {
+      "img": "flujo-mcp.jpg",
+      "titulo": "Esta semana",
+      "texto": "Esta semana quise poner a prueba las herramientas que usa un agente por MCP: cada llamada es un JSON con una herramienta y sus argumentos."
+    },
+    {
+      "img": "06-cli-ips-version-despues.jpg",
+      "titulo": "Paso 1 · Firmas IPS",
+      "texto": "Primero, que el IPS tenga firmas de verdad. La línea que importa es Attack Extended Definitions."
+    },
+    {
+      "img": "12-ips-filtro.jpg",
+      "titulo": "Paso 2 · Sensor IPS",
+      "texto": "Un sensor IPS que bloquea severidad media, alta y crítica."
+    },
+    {
+      "img": "17-politica-nombre-interfaces.jpg",
+      "titulo": "Paso 3 · Política del agente",
+      "texto": "Una política para que solo el agente llegue al servidor MCP."
+    },
+    {
+      "img": "21-politica-perfiles.jpg",
+      "titulo": "Paso 4 · Perfiles",
+      "texto": "Con Application Control e IPS aplicados."
+    },
+    {
+      "img": "26-lookup-despues-otro.jpg",
+      "titulo": "Paso 5 · Cerrar la puerta",
+      "texto": "Deshabilito la política abierta. Cualquier otro origen cae en el deny implícito."
+    },
+    {
+      "img": "35-cli-log-campos-ai.jpg",
+      "titulo": "Lo observo",
+      "texto": "El log muestra qué herramienta llamó el agente y con qué argumentos."
+    },
+    {
+      "img": "36-acme-desk-ataque-sin-bloqueo.jpg",
+      "titulo": "Lo rompo",
+      "texto": "Pero un comando escondido en el argumento pasa: el servidor devuelve el archivo de usuarios."
+    },
+    {
+      "img": "37-ips-sin-resultados.jpg",
+      "titulo": "Lo rompo · IPS vacío",
+      "texto": "Y ninguna firma de fábrica lo detecta."
+    },
+    {
+      "img": "38-firma-personalizada-form.jpg",
+      "titulo": "Paso 6 · Firma propia",
+      "texto": "Así que escribo una firma personalizada de una línea."
+    },
+    {
+      "img": "41-sensor-con-firma.jpg",
+      "titulo": "Paso 7 · En el sensor",
+      "texto": "La agrego al sensor en modo bloqueo."
+    },
+    {
+      "img": "42-acme-desk-ataque.jpg",
+      "titulo": "Resultado",
+      "texto": "El ataque se corta. Las llamadas legítimas siguen funcionando."
+    },
+    {
+      "img": "44-ips-lista.jpg",
+      "titulo": "Evidencia",
+      "texto": "Y el IPS registra el evento como crítico, con acción dropped."
+    },
+    {
+      "img": "",
+      "titulo": "Lo que aprendí",
+      "texto": "Un IPS con firmas a mano solo bloquea lo que le enseñas. En la parte cuatro: un WAF que entiende MCP."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+[00] Esta semana quise poner a prueba un WAF que entiende MCP, para cubrir lo que el IPS del firewall no ve.
+
+[01] En FortiWeb registro el servidor MCP en un server pool.
+
+[02] Lo publico detrás de una IP virtual.
+
+[03] Una regla MCP para la ruta /mcp, empezando en modo alerta.
+
+[04] El perfil de protección revisa firmas dentro del JSON y del protocolo MCP.
+
+[05] En el FortiGate, el agente ahora pasa por el FortiWeb y el camino directo queda cerrado.
+
+[06] Lanzo una inyección SQL a través de una herramienta: en modo alerta, pasa.
+
+[07] Pero el FortiWeb la reconoce: inyección SQL y ataques genéricos en el Attack Log.
+
+[08] Paso las firmas a alertar y denegar.
+
+[09] El ataque se bloquea y la consulta legítima responde.
+
+[10] Y si el agente intenta ir directo al servidor, el firewall no lo deja: nadie se salta el WAF.
+
+[11] Además, FortiWeb detecta herramientas MCP envenenadas.
+
+[12] El firewall decide quién llega; el WAF entiende qué se pide. Con agentes de IA necesitas las dos capas. Así cierra la serie.

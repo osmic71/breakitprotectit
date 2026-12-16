@@ -20,6 +20,8 @@ probado:
 attack: [T1071.001]
 tags: [FortiGate, FortiOS 8, A2A, Agentes de IA, Application Control, Logs, Shadow AI]
 cover: /posts/trafico-a2a-agentes-ia-fortigate/18-log-a2a-detalle.jpg
+video: /posts/trafico-a2a-agentes-ia-fortigate/video.mp4
+videoLang: es
 draft: true
 ---
 

@@ -1,0 +1,72 @@
+{
+  "parte": "Parte 4 de 4",
+  "titulo": "MCP con FortiWeb",
+  "sub": "Un WAF que entiende lo que pide el agente",
+  "escenas": [
+    {
+      "img": "",
+      "titulo": "Esta semana",
+      "texto": "Esta semana quise poner a prueba un WAF que entiende MCP, para cubrir lo que el IPS del firewall no ve."
+    },
+    {
+      "img": "09-fwb-pool-servidor.jpg",
+      "titulo": "Paso 1 · Server pool",
+      "texto": "En FortiWeb registro el servidor MCP en un server pool."
+    },
+    {
+      "img": "10-fwb-virtual-ip.jpg",
+      "titulo": "Paso 2 · IP virtual",
+      "texto": "Lo publico detrás de una IP virtual."
+    },
+    {
+      "img": "13-fwb-mcp-regla.jpg",
+      "titulo": "Paso 3 · Regla MCP",
+      "texto": "Una regla MCP para la ruta /mcp, empezando en modo alerta."
+    },
+    {
+      "img": "16-fwb-perfil-proteccion.jpg",
+      "titulo": "Paso 4 · Perfil de protección",
+      "texto": "El perfil de protección revisa firmas dentro del JSON y del protocolo MCP."
+    },
+    {
+      "img": "20-fgt-politicas-orden.jpg",
+      "titulo": "Paso 5 · Desviar al agente",
+      "texto": "En el FortiGate, el agente ahora pasa por el FortiWeb y el camino directo queda cerrado."
+    },
+    {
+      "img": "24-acme-sqli.jpg",
+      "titulo": "Lo rompo",
+      "texto": "Lanzo una inyección SQL a través de una herramienta: en modo alerta, pasa."
+    },
+    {
+      "img": "25-fwb-attack-log-sqli.jpg",
+      "titulo": "Lo observo",
+      "texto": "Pero el FortiWeb la reconoce: inyección SQL y ataques genéricos en el Attack Log."
+    },
+    {
+      "img": "27-fwb-firmas-deny.jpg",
+      "titulo": "Lo protejo",
+      "texto": "Paso las firmas a alertar y denegar."
+    },
+    {
+      "img": "28-acme-ataque-bloqueado.jpg",
+      "titulo": "Resultado",
+      "texto": "El ataque se bloquea y la consulta legítima responde."
+    },
+    {
+      "img": "30-acme-bypass-bloqueado.jpg",
+      "titulo": "Sin atajos",
+      "texto": "Y si el agente intenta ir directo al servidor, el firewall no lo deja: nadie se salta el WAF."
+    },
+    {
+      "img": "31b-fwb-attack-log-poisoning.jpg",
+      "titulo": "Herramientas envenenadas",
+      "texto": "Además, FortiWeb detecta herramientas MCP envenenadas."
+    },
+    {
+      "img": "",
+      "titulo": "Lo que aprendí",
+      "texto": "El firewall decide quién llega; el WAF entiende qué se pide. Con agentes de IA necesitas las dos capas. Así cierra la serie."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "parte": "Parte 1 de 4",
+  "titulo": "Shadow AI con FortiGate",
+  "sub": "Ver, leer y controlar la IA que usan los empleados",
+  "escenas": [
+    {
+      "img": "",
+      "titulo": "Esta semana",
+      "texto": "Esta semana quise poner a prueba la IA que los empleados usan por su cuenta: ¿puedo verla, leer qué le escriben y bloquear una sin cortar la otra?"
+    },
+    {
+      "img": "09-appctl-perfil-monitor.jpg",
+      "titulo": "Paso 1 · Application Control",
+      "texto": "Primero, un perfil de Application Control con la categoría de IA generativa en modo monitor. Aún no bloqueo nada: solo quiero ver."
+    },
+    {
+      "img": "11-webfilter-categoria-monitor.jpg",
+      "titulo": "Paso 2 · Web Filter",
+      "texto": "En el filtro web, la categoría de inteligencia artificial también en monitor."
+    },
+    {
+      "img": "12-urlfilter-exempt.jpg",
+      "titulo": "Paso 3 · Excepción para Gemini",
+      "texto": "Y una excepción: Gemini es la herramienta aprobada, así que va como Exempt."
+    },
+    {
+      "img": "13-politica-perfiles-aplicados.jpg",
+      "titulo": "Paso 4 · Perfiles en la política",
+      "texto": "Los dos perfiles van en la política de salida a Internet."
+    },
+    {
+      "img": "21-politica-deepinspection.jpg",
+      "titulo": "Paso 5 · Deep inspection",
+      "texto": "Sin descifrar HTTPS solo veo el sitio. Con deep inspection, el FortiGate ve lo que viaja dentro."
+    },
+    {
+      "img": "26-log-prompt-gemini.jpg",
+      "titulo": "Lo observo · El prompt",
+      "texto": "Y aquí está: el log guarda el texto que el empleado escribió en Gemini."
+    },
+    {
+      "img": "31-fortiview-session-logs-prompt.jpg",
+      "titulo": "Lo observo · FortiView",
+      "texto": "En FortiView veo quién usa qué aplicación de IA, y el prompt de cada sesión."
+    },
+    {
+      "img": "32-webfilter-block.jpg",
+      "titulo": "Lo protejo · Bloquear la categoría",
+      "texto": "Ahora sí: la categoría de inteligencia artificial pasa a bloqueo."
+    },
+    {
+      "img": "33-chatgpt-bloqueado.jpg",
+      "titulo": "Resultado · ChatGPT",
+      "texto": "ChatGPT queda bloqueado con la página de FortiGuard."
+    },
+    {
+      "img": "34-gemini-permitido.jpg",
+      "titulo": "Resultado · Gemini",
+      "texto": "Gemini, la herramienta aprobada, sigue funcionando."
+    },
+    {
+      "img": "36-log-webfilter-detalle.jpg",
+      "titulo": "Evidencia",
+      "texto": "Y el log deja la evidencia: equipo, categoría, política y acción."
+    },
+    {
+      "img": "52-dlp-regla.jpg",
+      "titulo": "Extra · DLP con OCR",
+      "texto": "Como capa extra, DLP con OCR revisa las imágenes que se suben a la IA."
+    },
+    {
+      "img": "60-subir-bloqueo.jpg",
+      "titulo": "Extra · Bloqueo por OCR",
+      "texto": "Una foto con una tarjeta de prueba se bloquea antes de salir."
+    },
+    {
+      "img": "",
+      "titulo": "Lo que aprendí",
+      "texto": "Sin descifrar el tráfico, la IA es invisible. Con FortiGate la ves, la lees y decides cuál se usa. En la parte dos: agentes que hablan entre ellos."
+    }
+  ]
+}

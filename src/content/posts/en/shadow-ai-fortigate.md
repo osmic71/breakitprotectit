@@ -20,6 +20,8 @@ probado:
 attack: [T1567]
 tags: [FortiGate, FortiOS 8, Shadow AI, Application Control, Web Filter, SSL Inspection, DLP, OCR]
 cover: /posts/shadow-ai-fortigate/23-candado-fortinet.jpg
+video: /posts/shadow-ai-fortigate/video.mp4
+videoLang: es
 draft: true
 ---
 
