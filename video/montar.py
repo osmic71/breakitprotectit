@@ -96,7 +96,7 @@ def build(slug):
     scenes = [('intro', card(g, g['titulo'], g['sub'], g['parte']), 3.0, None)]
     for i, e in enumerate(g['escenas']):
         a = next((os.path.join(vdir, 'audio', f'{i:02d}.{x}') for x in ('mp3', 'wav', 'm4a') if os.path.exists(os.path.join(vdir, 'audio', f'{i:02d}.{x}'))), None)
-        dur = dur_audio(a) + 0.7 if a else max(3.5, len(e['texto'].split()) / 2.4 + 1.2)
+        dur = max(4.0, dur_audio(a) + 1.2) if a else max(3.5, len(e['texto'].split()) / 2.4 + 1.2)
         scenes.append((f'{i:02d}', scene(g, slug, e), dur, a))
     scenes.append(('outro', card(g, 'Break it. Protect it.', 'El paso a paso completo, con cada captura, en breakitprotectit.com'), 3.0, None))
     has_audio = any(s[3] for s in scenes)
@@ -108,7 +108,7 @@ def build(slug):
               f"fade=t=in:st=0:d=0.35,fade=t=out:st={dur-0.35:.2f}:d=0.35,format=yuv420p")
         cmd = ['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-i', png]
         cmd += ['-i', a] if a else ['-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo']
-        cmd += ['-t', f'{dur:.2f}', '-vf', vf, '-af', f'apad,atrim=0:{dur:.2f}', '-c:v', 'libx264', '-preset', 'medium', '-crf', '22',
+        cmd += ['-t', f'{dur:.2f}', '-vf', vf, '-af', (f'adelay=300|300,' if a else '') + f'apad,atrim=0:{dur:.2f}', '-c:v', 'libx264', '-preset', 'medium', '-crf', '22',
                 '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-ac', '2', out]
         subprocess.run(cmd, check=True); clips.append(out)
     lst = os.path.join(tmp, 'list.txt')
