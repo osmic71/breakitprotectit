@@ -30,6 +30,7 @@ const educacion = es ? [
   ['BSc in Information Systems Engineering', 'Universidad Mariano Gálvez', '2015'],
 ];
 const certs = [
+  ['OffSec Certified Professional (OSCP)', ''],
   ['Fortinet SASE 26 Architect Assessment', '2026'],
   ['Fortinet Certified Solution Specialist – Secure Access Service Edge', '2025'],
   ['Fortinet Certified Solution Specialist – OT Security', '2024'],
@@ -39,7 +40,7 @@ const certs = [
   ['Fortinet FortiGate 7.2 Administrator', '2023'],
 ];
 const jsonld = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: {
-  '@type': 'Person', name: 'Osmin Oliva', alternateName: 'Osmin Otoniel Oliva Córdova', jobTitle: 'Systems Engineer',
+  '@type': 'Person', name: 'Osmin Oliva', alternateName: 'Osmin Otoniel Oliva Córdova', jobTitle: 'Systems Engineer', hasCredential: [{ '@type': 'EducationalOccupationalCredential', name: 'OffSec Certified Professional (OSCP)', recognizedBy: { '@type': 'Organization', name: 'OffSec' } }],
   worksFor: { '@type': 'Organization', name: 'Fortinet' }, address: { '@type': 'PostalAddress', addressCountry: 'GT' },
   alumniOf: ['Universidad Mariano Gálvez', 'Universidad Galileo'], url: new URL(ROUTES[lang].about, site).href, ...(photo ? { image: new URL(photo, site).href } : {}), sameAs: [SITE.linkedin] } };
 ---
@@ -72,7 +73,7 @@ const jsonld = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainE
     <ul class="plain">{educacion.map(([g, u, y]) => <li><strong>{g}</strong> · {u} <span class="muted">({y})</span></li>)}</ul>
 
     <h2>{es ? 'Certificaciones' : 'Certifications'}</h2>
-    <ul class="plain">{certs.map(([c, y]) => <li>{c} <span class="muted">({y})</span></li>)}</ul>
+    <ul class="plain">{certs.map(([c, y]) => <li>{c}{y && <span class="muted"> ({y})</span>}</li>)}</ul>
 
     <h2>{es ? 'Sobre este blog' : 'About this blog'}</h2>
     {es ? (<>
