@@ -22,7 +22,6 @@ tags: [FortiGate, FortiOS 8, Shadow AI, Application Control, Web Filter, Inspecc
 cover: /posts/shadow-ai-fortigate/23-candado-fortinet.jpg
 video: /posts/shadow-ai-fortigate/video.mp4
 videoLang: es
-draft: true
 ---
 
 Esta semana quise poner a prueba algo que casi todas las empresas tienen y casi ninguna mide: **la IA que los empleados usan por su cuenta**. Mi pregunta era concreta: con un FortiGate, ¿puedo ver qué herramientas de IA se usan, leer qué se les escribe y bloquear una sin cortar la otra? Este es el primer artículo de la serie **Seguridad de agentes de IA**, donde voy de lo más visible (Shadow AI) a lo menos visible: agentes que hablan entre ellos (A2A) y agentes que usan herramientas (MCP).

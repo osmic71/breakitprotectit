@@ -12,7 +12,7 @@ Crea `src/content/posts/{es,en}/<slug>.md` con la plantilla (Lo rompo / El labor
 
 Imágenes y video del post: en `public/posts/<slug>/`, y se enlazan como `/posts/<slug>/archivo.jpg`.
 
-Cuando el post esté listo, quita `draft: true` y haz commit. **Sale solo el lunes de su `publishDate`** (el workflow corre cada lunes a las 08:00 de Guatemala). Puedes dejar varios posts en cola con fechas futuras.
+Cuando el post esté listo, quita `draft: true` y haz commit. `npm run calendario` muestra la cola: qué sale cada lunes y qué sigue en borrador. **Sale solo el lunes de su `publishDate`** (el workflow corre cada lunes a las 08:00 de Guatemala). Puedes dejar varios posts en cola con fechas futuras.
 
 ## Ver el sitio en local
 

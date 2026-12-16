@@ -22,7 +22,6 @@ tags: [FortiGate, FortiOS 8, A2A, AI agents, Application Control, Logs, Shadow A
 cover: /posts/trafico-a2a-agentes-ia-fortigate/18-log-a2a-detalle.jpg
 video: /posts/trafico-a2a-agentes-ia-fortigate/video.mp4
 videoLang: es
-draft: true
 ---
 
 This week I wanted to test what happens when the ones talking are no longer people but **AI agents talking to each other**. Part 1 of the series covered the AI employees use from the browser; now I set up a small office of agents that split the work over A2A, and slipped in one nobody had approved. The question: does the firewall catch it, and can I remove it without stopping the rest?

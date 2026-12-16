@@ -22,7 +22,6 @@ tags: [FortiGate, FortiOS 8, A2A, Agentes de IA, Application Control, Logs, Shad
 cover: /posts/trafico-a2a-agentes-ia-fortigate/18-log-a2a-detalle.jpg
 video: /posts/trafico-a2a-agentes-ia-fortigate/video.mp4
 videoLang: es
-draft: true
 ---
 
 Esta semana quise poner a prueba qué pasa cuando los que hablan ya no son personas sino **agentes de IA entre ellos**. En la parte 1 de la serie vimos la IA que usan los empleados desde el navegador; ahora monté una pequeña oficina de agentes que se reparten el trabajo con A2A, y metí entre ellos uno que nadie había autorizado. La pregunta: ¿lo detecta el firewall, y puedo sacarlo sin parar a los demás?

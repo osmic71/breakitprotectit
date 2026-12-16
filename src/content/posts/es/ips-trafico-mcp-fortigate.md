@@ -21,7 +21,6 @@ tags: [FortiGate, FortiOS 8, MCP, IPS, Firmas personalizadas, Application Contro
 cover: /posts/ips-trafico-mcp-fortigate/45-ips-detalle.jpg
 video: /posts/ips-trafico-mcp-fortigate/video.mp4
 videoLang: es
-draft: true
 ---
 
 Esta semana quise poner a prueba la pieza que convierte a un chatbot en un agente: **las herramientas que usa por MCP**. Ya vimos la IA del navegador (parte 1) y los agentes que hablan entre ellos (parte 2). Ahora el agente ejecuta cosas: consulta bases de datos, hace ping, lee archivos. Quise comprobar dos cosas con un FortiGate: si puedo limitar quién llega al servidor MCP, y si el IPS detiene un ataque escondido dentro de una llamada legítima.

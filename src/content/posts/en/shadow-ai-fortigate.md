@@ -22,7 +22,6 @@ tags: [FortiGate, FortiOS 8, Shadow AI, Application Control, Web Filter, SSL Ins
 cover: /posts/shadow-ai-fortigate/23-candado-fortinet.jpg
 video: /posts/shadow-ai-fortigate/video.mp4
 videoLang: es
-draft: true
 ---
 
 This week I wanted to put something to the test that almost every company has and almost none measures: **the AI employees use on their own**. My question was concrete: with a FortiGate, can I see which AI tools are in use, read what people type into them, and block one without cutting off the other? This is the first article in the **AI Agent Security** series, where I go from the most visible (Shadow AI) to the least visible: agents talking to each other (A2A) and agents using tools (MCP).

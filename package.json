@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "nuevo": "node scripts/nuevo-post.mjs",
-    "borradores": "BORRADORES=1 astro dev"
+    "borradores": "BORRADORES=1 astro dev",
+    "calendario": "node scripts/calendario.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

@@ -22,7 +22,6 @@ tags: [FortiWeb, FortiGate, MCP, WAF, Agentes de IA, Firmas, Inyección SQL]
 cover: /posts/mcp-fortiweb-waf-agentes/25-fwb-attack-log-sqli.jpg
 video: /posts/mcp-fortiweb-waf-agentes/video.mp4
 videoLang: es
-draft: true
 ---
 
 Esta semana quise poner a prueba la defensa en profundidad para **MCP**: qué ve un WAF que entiende el protocolo y el firewall no. Es el cierre de la serie **Seguridad de agentes de IA**, después de Shadow AI (parte 1), A2A (parte 2) y MCP con el IPS del FortiGate (parte 3).
