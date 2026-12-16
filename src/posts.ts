@@ -7,10 +7,13 @@ export const langOf = (p: Post): Lang => (p.id.startsWith('en/') ? 'en' : 'es');
 export const slugOf = (p: Post) => p.id.replace(/^(es|en)\//, '');
 export const urlOf = (p: Post) => `${ROUTES[langOf(p)].post}${slugOf(p)}/`;
 
+/** Con `npm run borradores` se ven también los borradores y los programados (solo en local). */
+const PREVIEW = import.meta.env.DEV && process.env.BORRADORES === '1';
+
 /** Visibles: sin borrador y con fecha de publicación alcanzada (publicación programada). */
 export async function published(lang?: Lang) {
   const now = new Date();
-  const all = await getCollection('posts', (p) => !p.data.draft && p.data.publishDate <= now && (!lang || langOf(p) === lang));
+  const all = await getCollection('posts', (p) => (PREVIEW || (!p.data.draft && p.data.publishDate <= now)) && (!lang || langOf(p) === lang));
   return all.sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
 }
 

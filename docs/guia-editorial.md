@@ -7,9 +7,9 @@ Resumen de la investigación de diciembre de 2026 sobre cómo estructurar el blo
 | Sección | Español | Inglés |
 |---|---|---|
 | Portada | `/` | `/en/` |
-| Temas | `/categoria/{firewall,ataques,secops,proteccion}/` | `/en/category/{firewall,attacks,secops,protection}/` |
+| Categorías | `/categoria/{firewall,ataques,secops,proteccion}/` | `/en/category/{firewall,attacks,secops,protection}/` |
 | Series | `/series/` | `/en/series/` |
-| Archivo | `/archivo/` | `/en/archive/` |
+| Artículos | `/articulos/` | `/en/articles/` |
 | Sobre mí | `/sobre-mi/` | `/en/about-me/` |
 | Aviso legal | `/aviso-legal/` | `/en/legal/` |
 | RSS | `/rss.xml` | `/en/rss.xml` |
@@ -59,7 +59,7 @@ Payloads listos para usar, exploits contra terceros, fallas sin parche (primero 
 - [ ] Quitar metadatos EXIF de las imágenes.
 - [ ] Reabrir la imagen final ampliada.
 - [ ] Rotar cualquier credencial que haya aparecido.
-- [ ] Probar en `npm run preview` y quitar `draft: true`.
+- [ ] Revisar con `npm run borradores` (muestra borradores y programados en local) y quitar `draft: true`.
 
 ## Ideas de títulos
 

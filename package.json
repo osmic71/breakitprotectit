@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "nuevo": "node scripts/nuevo-post.mjs"
+    "nuevo": "node scripts/nuevo-post.mjs",
+    "borradores": "BORRADORES=1 astro dev"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
