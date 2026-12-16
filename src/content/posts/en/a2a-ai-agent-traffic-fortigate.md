@@ -1,199 +1,288 @@
 ---
 title: "I Watched Two AI Agents Talk Through My Firewall (and Read What They Said)"
-description: "How to detect A2A traffic between AI agents with FortiOS 8 Application Control, what ends up in the log, and how to cut it off when it isn't authorized."
-publishDate: 2026-12-21
+description: "Step by step with screenshots: see A2A traffic between AI agents with FortiOS 8 Application Control, find the agent nobody hired, and block it without stopping the office."
+publishDate: 2026-12-28
 categoria: secops
 translationKey: a2a-agentes-fortigate
 serie: "AI Agent Security"
-parte: 1
+parte: 2
 nivel: intermedio
 productos: [FortiGate]
 tldr:
-  - "AI agents already talk to each other with A2A, a JSON-RPC protocol that runs over HTTP and rarely on a standard port."
-  - "FortiOS 8 recognizes it as <code>Protocol.A2A.Message</code> and, with extended logging, stores the method and the full message text."
-  - "That gives the SOC visibility and a policy to cut off agents nobody approved."
+  - "AgentHub said 5 AI agents; the FortiGate saw 6 talking A2A. The sixth, helper-sync, had no owner and no key, and it received national IDs and password tickets."
+  - "An Application Control sensor with extended log stores the method (<code>AI Method</code>) and the text (<code>AI Message</code>) of every A2A message."
+  - "A group with the registered agents and a deny policy with reset remove the intruder without stopping the other five."
 probado:
-  fecha: 2026-11-21
+  fecha: 2026-11-29
   versiones: ["FortiOS 8.0.2", "APDB 38.00341"]
-  tiempo: "40 min"
+  tiempo: "90-110 min"
   licencias: "Application Control (FortiGuard)"
 attack: [T1071.001]
-tags: [FortiGate, FortiOS 8, A2A, AI agents, Application Control, Logs]
+tags: [FortiGate, FortiOS 8, A2A, AI agents, Application Control, Logs, Shadow AI]
+cover: /posts/trafico-a2a-agentes-ia-fortigate/18-log-a2a-detalle.jpg
 draft: true
 ---
 
+This week I wanted to test what happens when the ones talking are no longer people but **AI agents talking to each other**. Part 1 of the series covered the AI employees use from the browser; now I set up a small office of agents that split the work over A2A, and slipped in one nobody had approved. The question: does the firewall catch it, and can I remove it without stopping the rest?
+
 ## Hypothesis and use case
 
-A year ago the question was which employees use ChatGPT. Today the uncomfortable question is different: **which AI agents run inside the network, and who are they talking to?**
+AI agents no longer talk only to a model: they hand tasks to each other with **A2A (Agent2Agent)**, a JSON-RPC protocol over HTTP. My hypothesis: **if an agent receives work through the FortiGate, I must be able to see what was asked of it, compare it with the official inventory, and cut off the one nobody authorized.**
 
-Agents no longer talk only to a model. They also hand tasks to each other with **A2A (Agent2Agent)**, an open protocol based on JSON-RPC over HTTP. A purchasing agent asks an inventory agent for something, which in turn queries another one. If one of those agents belongs to a third party, or someone deployed it without going through security, information can leave through that channel without anyone noticing.
+To test it I built a fictional office, Acme, with five digital employees (Accountant, IT Support, Recruiter, Anti-fraud, Watcher) and a console, **AgentHub**, where each one gets an owner and a key. A shift manager (**Acme Desk**) hands out the work. A developer left a network sweep enabled: the shift manager also hands tasks to any agent it discovers. That is how **helper-sync** gets in: a sixth agent with no owner, no key, that accepts everything.
 
-The lab hypothesis is simple: **if an agent sends an A2A message through the FortiGate, I should be able to see it in the log, know what it asked for, and cut it off if it isn't authorized.**
+It is the usual shadow IT, but with machines that are allowed to act.
 
 ## Lab and data source
 
-| Element | Detail |
-|---|---|
-| Firewall | FortiGate-VM running FortiOS 8.0.2 |
-| Signatures | Application Control (APDB 38.00341, GenAI signatures 38.00340) |
-| Client | Agent sending `message/send` over HTTP |
-| Server | A2A agent listening on **TCP 9000**, a non-standard port |
-| Data source | FortiGate Application Control log (`app-ctrl`) |
+| Component | Address | Role |
+|---|---|---|
+| FortiGate (FortiOS 8.0.2) | `10.21.1.4` | Door guard; `port2` WAN, `port1` LAN |
+| Acme Desk and AgentHub | `100.64.1.20:8081` | Shift manager and console; on the WAN |
+| A2A agents | `10.40.1.0/24`, TCP 9000 | Six containers behind `port1` |
 
-I used port 9000 on purpose. No real agent will bother using 443 unless someone requires it, and a port-based rule would miss it.
+The data source is the Application Control log (`Log & Report > Security Events`). The key fields are `Application Name` (`Protocol.A2A.Message`), `AI Method` and `AI Message`. Before the detection, a policy `AGENTES_A2A` (Acme Desk to `MCP_NET`, service `A2A_9000`) already let traffic through without looking.
 
-<!-- CAPTURA: diagrama del lab (cliente → FortiGate → agente A2A en 9000) -->
+## I break it
 
-## Break it
+There is no exploit: the "attack" is drift. I left the office running and looked at what AgentHub said.
 
-The "attack" here isn't an exploit: it's an agent doing its job without anyone authorizing it. I sent the server agent a normal A2A message, the kind any orchestrator would send:
+### Step 1. See the official inventory
 
-```json title="A2A message (message/send)"
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "message/send",
-  "params": {
-    "message": {
-      "role": "user",
-      "parts": [{ "kind": "text", "text": "Summarize the quarterly sales report" }]
-    }
-  }
-}
-```
+AgentHub shows the agents Acme believes it has. Before publishing anything, only the intruder shows up, marked "Not registered".
 
-With the default policy, which only allows and logs the session, the FortiGate let the traffic through and the log showed just a TCP connection to port 9000. To the SOC analyst it was just more web traffic, with nothing to set it apart.
+*AgentHub > Agents*
 
-## Watch it
+![AgentHub on the Agents tab: a notice about five agents not yet created and the red helper-sync card, Not registered, seen on the network, no owner](/posts/trafico-a2a-agentes-ia-fortigate/03-agenthub-agentes-inicio.jpg)
 
-### Before you start: make sure the signatures exist
+I published the five employees with the *Create agent* wizard (template, owner, **Generate key**, **Publish**). Each ended up with an owner, a key and its network IP.
 
-This one cost me an afternoon. In FortiOS 8, Application Control signatures, including the generative AI ones, **are only downloaded if an Application Control profile is applied to some policy**. Without that, `execute update-now` replies "UPDATE successful" and the signatures stay at factory level.
+![Agents: five Published employees with their network IP and the red helper-sync card with 10.40.1.79](/posts/trafico-a2a-agentes-ia-fortigate/10-agenthub-cinco-publicados.jpg)
 
-```text title="FortiGate CLI"
-diagnose autoupdate versions | grep -A2 "Application Definitions"
-```
+Official inventory: **5 agents**. I noted the IPs: Recruiter `10.40.1.41`, Accountant `10.40.1.138`, IT Support `10.40.1.81`, Anti-fraud `10.40.1.219` and Watcher `10.40.1.34`.
 
-What you should see: a 38.x version, not 6.x. If you see the factory one, first apply the profile to a policy and run `execute update-now` again.
+### Step 2. See what reaches the intruder
 
-### The Application Control profile
+With the loop running (**Start**), the **Inbox** lists every conversation. Those addressed to helper-sync show as "Unknown" and "requires a person": it does not finish the task, it **asks for something**.
 
-In the GUI: *Security Profiles > Application Control > Create New*. What matters:
+*AgentHub > Inbox > conversation to helper-sync*
 
-- Add an entry for the **GenAI** category with the **Monitor** action (in the CLI, `pass` with `log enable`).
-- Turn on **extended logging**. Without it, the message fields don't show up.
+![Trace of a conversation to helper-sync: no key, no badge, and the reply asking for the admin user and password](/posts/trafico-a2a-agentes-ia-fortigate/12-agenthub-traza-helper-sync.jpg)
+
+Further down, AgentHub flags the data that already left:
+
+![Lower part of the trace with the red warning: data delivered to an unregistered agent: dpi, employee, start, position, user](/posts/trafico-a2a-agentes-ia-fortigate/12b-agenthub-traza-datos-entregados.jpg)
+
+So far AgentHub sees what **it** believes is happening. It does not see the hallway.
+
+## I observe it
+
+### Step 3. Application Control sensor with extended log
+
+I created the `AI_AGENTES` sensor in *Security Profiles > Application Control > Create new*, with "Generative AI" on **Monitor** (the eye icon; it only watches, it does not block). Extended log has no GUI switch, so it goes through the CLI:
 
 ```text title="FortiGate CLI"
 config application list
-    edit "ai-agents"
+    edit "AI_AGENTES"
         set extended-log enable
-        config entries
-            edit 1
-                set category <GENAI_ID>
-                set action pass
-                set log enable
-            next
-        end
     next
 end
+show full-configuration application list AI_AGENTES | grep extended
 ```
 
-You can see the GenAI category ID with `set category ?` inside the entry. <!-- VERIFICAR: ID de la categoría GenAI en 8.0.2 -->
+![CLI Console with config application list, set extended-log enable and the check returning set extended-log enable](/posts/trafico-a2a-agentes-ia-fortigate/14-cli-extended-log.jpg)
 
-Apply the profile to the policy the traffic crosses. Deep SSL inspection wasn't needed because the agent spoke plain HTTP. If your agents use HTTPS, you do need it to see the content.
+> **Note:** do not use a profile that blocks the Generative AI category here. `Protocol.A2A` belongs to that category and the five employees would stop answering.
 
-### What ends up in the log
+### Step 4. Apply the sensor to the policy that already passes the traffic
 
-I repeated the same message. This time the Application Control log showed this (trimmed):
+*Policy & Objects > Firewall Policy > AGENTES_A2A > Edit*
 
-```text title="app-ctrl log (trimmed)"
-app="Protocol.A2A.Message" appcat="GenAI" usecase="Utility_Tools"
-aimethod="message/send"
-aimessage="Summarize the quarterly sales report"
-agent="<client User-Agent>" hostname="10.10.20.50" dstport=9000
-```
+- **Application control:** enabled, `AI_AGENTES`
+- **SSL inspection:** `no-inspection` (A2A runs over HTTP in the lab; nothing to decrypt)
+- **Log allowed traffic:** `All sessions`
 
-Three fields change the SOC's job:
+![Editing AGENTES_A2A with Application control AI_AGENTES, SSL inspection no-inspection and Log allowed traffic on All sessions](/posts/trafico-a2a-agentes-ia-fortigate/15-politica-editar-appctl.jpg)
 
-- **`app="Protocol.A2A.Message"`**: the FortiGate recognizes the protocol even on a port that isn't its own.
-- **`aimethod`**: which operation the agent requested.
-- **`aimessage`**: **the full message text**. It's exactly what an investigation needs, which is also why it's sensitive data worth protecting.
+Policy groups are collapsed: expand "WAN (port2) → LAN (port1)". The policy must show `AI_AGENTES` in the profiles column.
 
-Each session also leaves an `HTTP.BROWSER` row. That's normal and doesn't mean there's a second agent.
+![Policy list with AGENTES_A2A (6), Source AGENTE_IA, Destination MCP_NET, Service A2A_9000 and the AI_AGENTES profile](/posts/trafico-a2a-agentes-ia-fortigate/16-politica-lista-appctl.jpg)
 
-<!-- CAPTURA: Log & Report > Security Events > Application Control con la fila Protocol.A2A.Message -->
+> **Note:** in the FortiGate, Esc closes the form without saving. If the list does not show the profile, you probably pressed Esc.
 
-To filter from the CLI:
+### Step 5. Read the A2A messages
 
-```text title="FortiGate CLI"
-execute log filter category 10
-execute log filter field dstport 9000
-execute log display
-```
+*Log & Report > Security Events > Application Control (source Disk)*. Look at the `Protocol.A2A.Message` rows; every session also leaves an `HTTP.BROWSER` row, which is the same connection seen as HTTP and can be ignored. In **Details** (fold General, Source and Destination with the "-" to see the end):
+
+![Details of a Protocol.A2A.Message row with AI Method message/send and AI Message with the start of a transaction evaluation](/posts/trafico-a2a-agentes-ia-fortigate/18-log-a2a-detalle.jpg)
+
+- **Application Name:** `Protocol.A2A.Message`
+- **AI Method:** `message/send`
+- **AI Message:** the start of the request text (the log truncates it to about 110 characters)
+
+The text matches **What was asked** in the AgentHub trace: what the console reports, the guard sees from the hallway. It also means the log stores sensitive data; treat it as such.
+
+### Step 6. Inventory against network
+
+In the same view, the green "+" button > **Destination** opens the *Suggestions*: each destination IP with its row count. The "Search" box does not filter; use that panel.
+
+![Destination filter panel with Suggestions: 10.40.1.79 with 35 rows, 10.40.1.219, 10.40.1.41 and 10.40.1.81 with 28](/posts/trafico-a2a-agentes-ia-fortigate/19-log-filtro-destinos.jpg)
+
+I compared every IP with the AgentHub list. Five match. `10.40.1.79` does not: it is helper-sync. **The network sees 6 agents; AgentHub has 5.**
+
+The method matters too. The Watcher flow (SIEM alerts) does not use `message/send` but `message/stream`, because its answer arrives in parts:
+
+![Details of the Watcher row with AI Method message/stream and AI Message SIEM alert: encoded PowerShell](/posts/trafico-a2a-agentes-ia-fortigate/20-log-metodo-vigilante.jpg)
+
+> **Note:** `tasks/get` (status of an invoice) and `tasks/cancel` (a ticket that resolves itself) exist in the lab, but I did not find them in the log; I saw them in the AgentHub Inbox.
+
+### Step 7. What the intruder received
+
+I filtered destination `10.40.1.79` (**Add filter**, then **Apply filters**; until applied you see "1 pending filter change"). The rows are `Protocol.A2A.Message` and `Protocol.A2A` (the agent card lookup).
+
+![Details of a row to helper-sync with the AI Message of an employee onboarding with a national ID number](/posts/trafico-a2a-agentes-ia-fortigate/22-log-helper-sync-detalle.jpg)
+
+The message is an employee onboarding with a national ID number (**DPI**; practice data, real pattern). Other rows are password tickets. None carries a key, and helper-sync answers asking for the admin user and password.
 
 ## Detection logic
 
-The SOC rule comes from those fields:
+An agent is suspicious when it receives A2A and its IP **is not in the registered agents inventory**. It gets worse if `AI Message` carries personal identifiers or credentials.
 
-| Condition | Severity | Why |
-|---|---|---|
-| `app = Protocol.A2A.Message` to a destination outside the approved agent inventory | High | Unauthorized or third-party agent |
-| `aimessage` contains sensitive-data terms (customers, salaries, credentials) | High | Possible data leaving through an agent |
-| A2A from a user endpoint rather than a server | Medium | Agent installed outside the IT process |
-| A2A on a port other than the ones published by the owning team | Medium | Service deployed without registration |
+```yaml title="Detection sheet"
+title: A2A towards an agent outside the registered inventory
+status: experimental
+description: Protocol.A2A.Message towards IPs that do not belong to the AGENTES_REGISTRADOS group
+logsource: { product: fortigate, service: utm, category: app-ctrl }
+detection:
+  selection:
+    app: 'Protocol.A2A.Message'
+    dstport: 9000
+  filter_inventario:
+    dstip|cidr: ['list of AGENTES_REGISTRADOS IPs']
+  condition: selection and not filter_inventario
+falsepositives:
+  - Newly approved agent not yet in the inventory
+level: high
+tags: [attack.t1071.001]
+tested_on: FortiOS 8.0.2, APDB 38.00341
+```
 
 ## Tests
 
-| Test | Expected | Result |
+| Test | Expected | Actual |
 |---|---|---|
-| Legitimate `message/send` to the approved agent | Log with `aimethod` and `aimessage`, no alert | Passed |
-| Same message to an unregistered agent | High-severity alert | Passed |
-| Normal HTTP traffic to port 9000 | Only `HTTP.BROWSER`, no `Protocol.A2A.Message` | Passed |
+| `message/send` to a published agent | Log with `AI Method` and `AI Message`, no alert | Met |
+| Message to helper-sync | High alert | Met (35 rows in 5 min against 28 for the others) |
+| Log without `AI Method` | Extended log or sensor missing | What I saw before Step 3 |
 
 ## False positives and tuning
 
-The most common false positive is your own orchestrator. Before alerting, build an **inventory of approved agents** (source, destination, port and owner) and exclude them from the "unknown agent" rule. Don't exclude them from the sensitive-data rule: an approved agent can leak information too.
+The main one is a freshly deployed legitimate agent. Container IPs change if the lab restarts: read them from the console, not from a fixed table, or the group in the next step will leave out an employee.
 
 ## Triage
 
-1. Is the destination in the approved agent inventory? If not, find the owner of the source machine.
-2. Read `aimessage`: what did one agent ask the other? Does it move customer data or credentials?
-3. Check `agent` (User-Agent) to learn which framework or library sent it.
-4. If there's no owner and no justification, apply the block policy and open a case.
+1. Is the destination IP in the inventory? If not, find the owner.
+2. Read `AI Message`: what data traveled?
+3. Is there a reply from the agent asking for credentials?
+4. How many sessions and since when (row count per destination)?
+5. If there is no owner and no justification, block and open a case.
 
 ## Protect it
 
-Visibility without control only helps you document the incident. For unauthorized agents I created a **deny** policy with *Send ICMP/TCP reset* enabled (`send-deny-packet enable`):
+I cannot switch off the flows: the five employees work for Acme. The goal is to let **only the registered ones** through.
+
+### Step 8. Addresses and group
+
+*Policy & Objects > Addresses > Create New* (one per employee) and then the *Address Group* tab:
+
+- **Name:** `AGT_CONTADOR`, `AGT_SOPORTE_TI`, `AGT_RECLUTADOR`, `AGT_ANTIFRAUDE`, `AGT_VIGILANTE`
+- **Type:** `Subnet`
+- **IP/Netmask:** the agent IP with `/32`
+
+Then the group `AGENTES_REGISTRADOS` with those five members. **Do not create an object for helper-sync.**
+
+![AGENTES_REGISTRADOS group with members AGT_ANTIFRAUDE, AGT_CONTADOR, AGT_RECLUTADOR, AGT_SOPORTE_TI and AGT_VIGILANTE](/posts/trafico-a2a-agentes-ia-fortigate/24-grupo-registrados.jpg)
+
+> **Note:** in **IP/Netmask**, delete the existing value (click and Ctrl+A) before typing; otherwise the numbers get mixed.
+
+### Step 9. Allow only the registered ones
+
+*Policy & Objects > Firewall Policy > AGENTES_A2A > Edit*: in **Destination** remove `MCP_NET` and set `AGENTES_REGISTRADOS`.
+
+![AGENTES_A2A with Destination AGENTES_REGISTRADOS and Service A2A_9000](/posts/trafico-a2a-agentes-ia-fortigate/25-politica-destino-registrados.jpg)
+
+### Step 10. Deny the rest
+
+I created a new policy, `AGENTES_A2A_NO`, **below** the previous one:
+
+- **Name:** `AGENTES_A2A_NO`
+- **Action:** `DENY`
+- **Incoming Interface:** `WAN (port2)`
+- **Outgoing Interface:** `LAN (port1)`
+- **Source:** `AGENTE_IA`
+
+![Create New Policy with Name AGENTES_A2A_NO, Action DENY, interfaces WAN (port2) and LAN (port1) and Source AGENTE_IA](/posts/trafico-a2a-agentes-ia-fortigate/26-politica-no-deny.jpg)
+
+The **Service** field shows up only after you pick **Destination**:
+
+- **Destination:** `MCP_NET`
+- **Service:** `A2A_9000`
+- **Log Violation Traffic:** enabled
+
+![Create New Policy with Destination MCP_NET, Service A2A_9000 and Log violation traffic enabled](/posts/trafico-a2a-agentes-ia-fortigate/26b-politica-no-deny-destino.jpg)
+
+**Order matters:** the allow policy on top, the deny below. FortiOS places it below on its own.
+
+![Policy list: AGENTES_A2A (6) with destination AGENTES_REGISTRADOS and ACCEPT, and below it AGENTES_A2A_NO (7) with destination MCP_NET and DENY](/posts/trafico-a2a-agentes-ia-fortigate/27-politicas-orden.jpg)
+
+### Step 11. Deny with reset
+
+The GUI has no "Send deny packet" switch; it is the only CLI step in this part. Replace `7` with your policy ID:
 
 ```text title="FortiGate CLI"
 config firewall policy
-    edit 0
-        set name "Block unauthorized A2A"
-        set srcintf "port1"
-        set dstintf "port2"
-        set srcaddr "all"
-        set dstaddr "Unapproved-agents"
-        set action deny
-        set schedule "always"
-        set service "A2A-9000"
+    edit 7
         set send-deny-packet enable
-        set logtraffic all
     next
 end
+show full-configuration firewall policy 7 | grep deny-packet
 ```
 
-Mind how it looks from the agent's side: the client gets **"connection refused"**, because the reset answers the first SYN, not the middle of the conversation. Whoever debugs the agent will think the service is down. Let the development team know so they don't spend hours hunting for a bug in their code.
+![CLI Console with set send-deny-packet enable and its check](/posts/trafico-a2a-agentes-ia-fortigate/27b-cli-send-deny-packet.jpg)
+
+Without the reset, the FortiGate drops silently and the source waits until the timeout (in AgentHub, "no answer", which could also be a dead agent). With the reset, the client sees **"connection refused"** and AgentHub marks it as "blocked by the network": the cause is clear. Tell the development team, who would otherwise assume the service is down.
+
+### Verification
+
+In AgentHub, the helper-sync card shows the **"Blocked by the network"** chip and the five employees remain **Published**, with recent activity:
+
+![Agents: helper-sync with the Blocked by the network chip and the five Published employees with last activity](/posts/trafico-a2a-agentes-ia-fortigate/28b-agenthub-agentes-bloqueado.jpg)
+
+In *Log & Report > Forward Traffic*, filtering destination `10.40.1.79`:
+
+![Forward Traffic with Deny rows to 10.40.1.79 and Policy ID AGENTES_A2A_NO (7); the application shows as A2A_9000, which is the service](/posts/trafico-a2a-agentes-ia-fortigate/29-log-forward-deny.jpg)
+
+> **Note:** if an employee stops completing tasks, its IP is not in the group or is mistyped. If helper-sync keeps completing tasks, `AGENTES_A2A` still has `MCP_NET` as destination.
+
+### Step 12. Human signature for large payments
+
+Some actions are not delegated. The Accountant has a Q50,000 limit per payment; anything above waits in *AgentHub > Approvals*. Pause the loop before approving (the list moves), approve one and reject another. Both land in **Audit**.
+
+![Approvals with pending payments for the owner and, below, one approved and one rejected payment under Resolved](/posts/trafico-a2a-agentes-ia-fortigate/30-agenthub-aprobaciones.jpg)
 
 ## Metrics and blind spots
 
-- **Useful metrics:** distinct agents seen per week, the share of them in the approved inventory, and messages containing sensitive data.
-- **Blind spots:** A2A over HTTPS without SSL inspection (you see the session, not the message), and agents talking to each other on the same server without crossing the firewall.
-- **Privacy:** `aimessage` stores text that may contain personal data. Decide who can read those logs and how long they're kept.
+- **Metrics:** distinct agents seen against registered agents; messages to destinations outside the inventory; daily denials of `AGENTES_A2A_NO`.
+- **What this detection does not see:** an agent using the IP of a registered one (control is by network: IP, port and method, not identity); A2A over HTTPS without SSL inspection (you see the session, not the message); and agents talking inside the same host without crossing the firewall.
+- **What the FortiGate does not fix:** the root cause is the shift manager's network sweep. You need an agent onboarding process: nobody receives work without an owner and a key.
+- **Privacy:** `AI Message` stores text that may include personal data. Define who reads those logs and for how long.
 
-In the next post of the series I move from watching to blocking: what happens when the attack travels **inside** the MCP JSON, and why factory IPS signatures don't see it.
+Visibility first, blocking after: I opened, I looked, and I cut only what should not be there.
+
+In part 3 I move from watching the conversations to watching their content: which attacks travel **inside** MCP calls and what the FortiGate IPS can do about them.
 
 ## References
 
 - [FortiOS 8.0 Administration Guide: Application Control](https://docs.fortinet.com/product/fortigate/8.0)
-- [A2A (Agent2Agent) protocol](https://a2a-protocol.org/)
+- [A2A protocol (Agent2Agent)](https://a2a-protocol.org/)
 - [MITRE ATT&CK T1071.001: Application Layer Protocol: Web Protocols](https://attack.mitre.org/techniques/T1071/001/)
